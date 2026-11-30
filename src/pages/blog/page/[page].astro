@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../../components/BaseHead.astro';
+import Footer from '../../../components/Footer.astro';
+import Pagination from '../../../components/Pagination.astro';
+import PostList from '../../../components/PostList.astro';
+import Header from '../../../components/SiteHeader.astro';
+import { SITE_DESCRIPTION } from '../../../site-constants';
+import { isPublishedBlogPost, POSTS_PER_PAGE, sortPosts } from '../../../utils/content';
+
+export async function getStaticPaths() {
+	const posts = sortPosts(await getCollection('blog', isPublishedBlogPost));
+	const lastPage = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+	return Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) => {
+		const page = index + 2;
+		return { params: { page: String(page) }, props: { posts: posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE), page, lastPage } };
+	});
+}
+
+const { posts, page, lastPage } = Astro.props;
+---
+
+<html lang="ko"><head><BaseHead title={`Blog - Page ${page}`} description={SITE_DESCRIPTION} /></head><body>
+	<Header /><main class="container-list"><h1>Blog</h1><PostList posts={posts} /><Pagination currentPage={page} lastPage={lastPage} basePath="/blog/" /></main><Footer />
+</body></html>

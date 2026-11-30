@@ -1,0 +1,23 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseHead from '../../../components/BaseHead.astro';
+import Footer from '../../../components/Footer.astro';
+import Header from '../../../components/SiteHeader.astro';
+import { isPublishedProject } from '../../../utils/content';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects', (entry) => isPublishedProject(entry) && entry.data.lang === 'ko');
+	return projects.map((project) => ({ params: { slug: project.data.slug }, props: project }));
+}
+const project = Astro.props as CollectionEntry<'projects'>;
+const { Content } = await render(project);
+---
+
+<html lang="ko"><head><BaseHead title={`${project.data.title} | MAKAHITI`} description={project.data.description} image={project.data.cover} /></head><body>
+	<Header /><main class="container-prose" data-pagefind-body>
+		<p><a href="/portfolio/">Portfolio</a></p><h1>{project.data.title}</h1><p>{project.data.description}</p>
+		<dl><dt>Role</dt><dd>{project.data.role}</dd><dt>Status</dt><dd>{project.data.status}</dd><dt>Tech stack</dt><dd>{project.data.techStack.join(', ')}</dd></dl>
+		{project.data.achievements.length > 0 && <section><h2>Achievements</h2><ul>{project.data.achievements.map((achievement) => <li>{achievement}</li>)}</ul></section>}
+		<p>{project.data.github && <a href={project.data.github}>GitHub</a>} {project.data.demo && <a href={project.data.demo}>Live site</a>}</p><Content />
+	</main><Footer />
+</body></html>

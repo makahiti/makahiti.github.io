@@ -1,0 +1,14 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseHead from '../../../../components/BaseHead.astro';
+import Footer from '../../../../components/Footer.astro';
+import Header from '../../../../components/SiteHeader.astro';
+import { isPublishedProject } from '../../../../utils/content';
+export async function getStaticPaths() {
+	const projects = await getCollection('projects', (entry) => isPublishedProject(entry) && entry.data.lang === 'en');
+	return projects.map((project) => ({ params: { slug: project.data.slug }, props: project }));
+}
+const project = Astro.props as CollectionEntry<'projects'>;
+const { Content } = await render(project);
+---
+<html lang="en"><head><BaseHead title={`${project.data.title} | MAKAHITI`} description={project.data.description} image={project.data.cover} /></head><body><Header /><main class="container-prose" data-pagefind-body><h1>{project.data.title}</h1><p>{project.data.description}</p><Content /></main><Footer /></body></html>

@@ -50,6 +50,7 @@ const projects = defineCollection({
 			featured: z.boolean().default(false),
 			translationKey: z.string().optional(),
 			relatedPosts: z.array(z.string()).default([]),
+			achievements: z.array(z.string()).default([]),
 		}),
 });
 

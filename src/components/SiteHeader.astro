@@ -2,14 +2,24 @@
 import { SITE_TITLE } from '../site-constants';
 import HeaderLink from './HeaderLink.astro';
 const isHome = Astro.url.pathname === '/';
+const isEnglish = Astro.url.pathname.startsWith('/en/');
+const prefix = isEnglish ? '/en' : '';
+const pathWithoutLocale = Astro.url.pathname.replace(/^\/en/, '');
+const section = pathWithoutLocale.split('/').filter(Boolean)[0];
+const languageHref = section && ['blog', 'portfolio', 'search'].includes(section)
+	? `${isEnglish ? '' : '/en'}/${section}/`
+	: isEnglish ? '/' : '/en/';
 ---
 
 <header>
 	<nav aria-label="Primary navigation">
-		<a class="wordmark" href="/">{SITE_TITLE}</a>
+		<a class="wordmark" href={`${prefix}/`}>{SITE_TITLE}</a>
 		<div class="internal-links">
-			<HeaderLink href="/">&#54856;</HeaderLink>
-			<HeaderLink href="/blog/">&#48660;&#47196;&#44536;</HeaderLink>
+			<HeaderLink href={`${prefix}/`}>{isEnglish ? 'Home' : <Fragment>&#54856;</Fragment>}</HeaderLink>
+			<HeaderLink href={`${prefix}/blog/`}>{isEnglish ? 'Blog' : <Fragment>&#48660;&#47196;&#44536;</Fragment>}</HeaderLink>
+			<HeaderLink href={`${prefix}/portfolio/`}>Portfolio</HeaderLink>
+			<HeaderLink href={`${prefix}/search/`}>Search</HeaderLink>
+			<a href={languageHref} hreflang={isEnglish ? 'ko' : 'en'}>{isEnglish ? 'KO' : 'EN'}</a>
 		</div>
 		{!isHome && <button class="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>}
 	</nav>
@@ -31,8 +41,10 @@ const isHome = Astro.url.pathname === '/';
 	.internal-links :global(a.active) { color: var(--color-accent); }
 	.theme-toggle { margin-inline-start: var(--space-3); }
 	@media (max-width: 30rem) {
+		nav { flex-wrap: wrap; }
+		.internal-links { order: 3; width: 100%; overflow-x: auto; }
 		.internal-links a:first-child { display: none; }
-		nav a { padding-inline: var(--space-2); }
+		nav a { padding: var(--space-2); white-space: nowrap; }
 		.theme-toggle { margin-inline-start: var(--space-1); padding-inline: var(--space-2); }
 	}
 </style>

@@ -1,12 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/SiteHeader.astro';
+import GiscusComments from '../components/GiscusComments.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: MarkdownHeading[];
+	previousPost?: CollectionEntry<'blog'>;
+	nextPost?: CollectionEntry<'blog'>;
+};
 
 const {
 	title,
@@ -17,12 +23,17 @@ const {
 	category = 'free',
 	tags = [],
 	lang = 'ko',
+	headings = [],
+	previousPost,
+	nextPost,
 } = Astro.props;
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 ---
 
 <html lang={lang}>
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={heroImage} type="article" publishedTime={pubDate} modifiedTime={updatedDate} tags={tags} />
 		<style>
 			main {
 				width: calc(100% - 2em);
@@ -62,10 +73,20 @@ const {
 			.post-meta, .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 			.category { color: var(--color-accent); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
 			.tag { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
+			.reading-progress { position: fixed; inset: 0 0 auto; z-index: var(--z-overlay); width: 0; height: 3px; background: var(--color-accent); }
+			.toc { margin-bottom: var(--space-8); padding: var(--space-4); border: 1px solid var(--color-border); }
+			.toc ol { margin: 0; }
+			.toc .depth-3 { margin-inline-start: var(--space-4); }
+			.toc a[aria-current='location'] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+			.post-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-10); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+			.post-navigation .next { text-align: right; }
+			.copy-code { position: absolute; inset: var(--space-2) var(--space-2) auto auto; }
+			.prose pre { position: relative; }
 		</style>
 	</head>
 
 	<body>
+		<div class="reading-progress" aria-hidden="true"></div>
 		<Header />
 		<main>
 			<article>
@@ -87,10 +108,65 @@ const {
 						{tags.length > 0 && <div class="tags">{tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
 						<hr />
 					</div>
+					{toc.length > 0 && <nav class="toc" aria-label="Table of contents"><strong>Contents</strong><ol>{toc.map((heading) => <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>}
+					<div data-pagefind-body>
 					<slot />
+					</div>
+					<nav class="post-navigation" aria-label="Post navigation">
+						<div>{previousPost && <a rel="prev" href={`${blogBase}/${previousPost.data.slug}/`}>← {previousPost.data.title}</a>}</div>
+						<div class="next">{nextPost && <a rel="next" href={`${blogBase}/${nextPost.data.slug}/`}>{nextPost.data.title} →</a>}</div>
+					</nav>
+					<GiscusComments />
 				</div>
 			</article>
 		</main>
 		<Footer />
+		<script>
+			for (const code of document.querySelectorAll<HTMLElement>('pre > code.language-mermaid')) {
+				const pre = code.parentElement;
+				if (!pre) continue;
+				pre.className = 'mermaid';
+				pre.textContent = code.textContent;
+			}
+			if (document.querySelector('.mermaid')) {
+				const { default: mermaid } = await import('mermaid');
+				mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: document.documentElement.dataset.theme === 'light' ? 'default' : 'dark' });
+				await mermaid.run({ querySelector: '.mermaid', suppressErrors: true });
+			}
+
+			for (const pre of document.querySelectorAll<HTMLElement>('pre:not(.mermaid)')) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'copy-code';
+				button.textContent = 'Copy';
+				button.addEventListener('click', async () => {
+					await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
+					button.textContent = 'Copied';
+					setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+				});
+				pre.append(button);
+			}
+
+			const progress = document.querySelector<HTMLElement>('.reading-progress');
+			const updateProgress = () => {
+				const maximum = document.documentElement.scrollHeight - innerHeight;
+				if (progress) progress.style.width = `${maximum > 0 ? Math.min(100, scrollY / maximum * 100) : 0}%`;
+			};
+			addEventListener('scroll', updateProgress, { passive: true });
+			updateProgress();
+
+			const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+			const observer = new IntersectionObserver((entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					for (const link of tocLinks) link.removeAttribute('aria-current');
+					document.querySelector<HTMLAnchorElement>(`.toc a[href="#${entry.target.id}"]`)?.setAttribute('aria-current', 'location');
+				}
+			}, { rootMargin: '0px 0px -70% 0px' });
+			for (const link of tocLinks) {
+				const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+				if (target) observer.observe(target);
+			}
+		</script>
 	</body>
 </html>

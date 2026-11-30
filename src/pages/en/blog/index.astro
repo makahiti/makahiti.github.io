@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../../components/BaseHead.astro';
+import Footer from '../../../components/Footer.astro';
+import PostList from '../../../components/PostList.astro';
+import Header from '../../../components/SiteHeader.astro';
+import { isPublishedBlogPost, sortPosts } from '../../../utils/content';
+const posts = sortPosts(await getCollection('blog', (entry) => isPublishedBlogPost(entry) && entry.data.lang === 'en'));
+---
+<html lang="en"><head><BaseHead title="Blog | MAKAHITI" description="English posts" /></head><body><Header /><main class="container-list"><h1>Blog</h1><PostList posts={posts} basePath="/en/blog" /></main><Footer /></body></html>

@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props { posts: CollectionEntry<'blog'>[]; basePath?: string; }
+const { posts, basePath = '/blog' } = Astro.props;
+---
+
+{posts.length === 0 ? <p>No published posts.</p> : (
+	<ul class="post-list">
+		{posts.map((post) => (
+			<li data-category={post.data.category}>
+				<a class="post-title" href={`${basePath}/${post.data.slug}/`}>{post.data.title}</a>
+				<p>{post.data.description}</p>
+				<div class="meta">
+					<a class="category" href={`/blog/category/${post.data.category}/`}>{post.data.category}</a>
+					<FormattedDate date={post.data.pubDate} />
+				</div>
+				{post.data.tags.length > 0 && (
+					<div class="tags">{post.data.tags.map((tag) => <a href={`/blog/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}</div>
+				)}
+			</li>
+		))}
+	</ul>
+)}
+
+<style>
+	.post-list { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+	.post-list li { padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border); }
+	.post-title { color: var(--color-text-primary); font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); font-weight: var(--font-weight-semibold); text-decoration: none; }
+	.post-list p { margin-block: var(--space-2); color: var(--color-text-secondary); }
+	.meta, .tags { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-text-secondary); font-size: var(--font-size-meta); }
+	.category { color: var(--color-accent); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
+	.tags { margin-top: var(--space-2); }
+	.tags a { color: var(--color-text-secondary); text-decoration: none; }
+</style>

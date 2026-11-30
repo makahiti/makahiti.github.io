@@ -1,0 +1,17 @@
+---
+interface Props { currentPage: number; lastPage: number; basePath: string; }
+const { currentPage, lastPage, basePath } = Astro.props;
+const pageUrl = (page: number) => page === 1 ? basePath : `${basePath}page/${page}/`;
+---
+
+{lastPage > 1 && (
+	<nav class="pagination" aria-label="Pagination">
+		{currentPage > 1 && <a rel="prev" href={pageUrl(currentPage - 1)}>Previous</a>}
+		<span>{currentPage} / {lastPage}</span>
+		{currentPage < lastPage && <a rel="next" href={pageUrl(currentPage + 1)}>Next</a>}
+	</nav>
+)}
+
+<style>
+	.pagination { display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-10); }
+</style>

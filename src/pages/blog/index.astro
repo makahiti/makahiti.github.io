@@ -5,12 +5,15 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/SiteHeader.astro';
+import Pagination from '../../components/Pagination.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../site-constants';
-import { isPublishedBlogPost } from '../../utils/content';
+import { isPublishedBlogPost, POSTS_PER_PAGE, sortPosts } from '../../utils/content';
 
-const posts = (await getCollection('blog', isPublishedBlogPost)).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const allPosts = sortPosts(await getCollection('blog', isPublishedBlogPost));
+const posts = allPosts.slice(0, POSTS_PER_PAGE);
+const lastPage = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
+const categories = [...new Set(allPosts.map((post) => post.data.category))];
+const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))].sort();
 ---
 
 <!doctype html>
@@ -104,6 +107,10 @@ const posts = (await getCollection('blog', isPublishedBlogPost)).sort(
 			<!--
 			<h1>블로그</h1>
 			-->
+			<nav class="filters" aria-label="Post filters">
+				{categories.map((category) => <a href={`/blog/category/${category}/`}>{category}</a>)}
+				{tags.map((tag) => <a href={`/blog/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}
+			</nav>
 			<section>
 				<ul>
 					{posts.map((post) => (
@@ -124,6 +131,7 @@ const posts = (await getCollection('blog', isPublishedBlogPost)).sort(
 					))}
 				</ul>
 			</section>
+			<Pagination currentPage={1} lastPage={lastPage} basePath="/blog/" />
 		</main>
 		<Footer />
 	</body>

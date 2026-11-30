@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../../../components/BaseHead.astro';
+import Footer from '../../../../components/Footer.astro';
+import PostList from '../../../../components/PostList.astro';
+import Header from '../../../../components/SiteHeader.astro';
+import { isPublishedBlogPost, normalizeTaxonomy, sortPosts } from '../../../../utils/content';
+
+export async function getStaticPaths() {
+	const posts = sortPosts(await getCollection('blog', isPublishedBlogPost));
+	const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+	return tags.map((tag) => ({ params: { tag: normalizeTaxonomy(tag) }, props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) } }));
+}
+const { tag, posts } = Astro.props;
+---
+
+<html lang="ko"><head><BaseHead title={`#${tag}`} description={`${tag} tagged posts`} /></head><body>
+	<Header /><main class="container-list"><p><a href="/blog/">All posts</a></p><h1>#{tag}</h1><PostList posts={posts} /></main><Footer />
+</body></html>

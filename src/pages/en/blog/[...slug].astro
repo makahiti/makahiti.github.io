@@ -1,0 +1,12 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BlogPost from '../../../layouts/BlogPost.astro';
+import { isPublishedBlogPost } from '../../../utils/content';
+export async function getStaticPaths() {
+	const posts = (await getCollection('blog', (entry) => isPublishedBlogPost(entry) && entry.data.lang === 'en')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	return posts.map((post, index) => ({ params: { slug: post.data.slug }, props: { post, previousPost: posts[index + 1], nextPost: posts[index - 1] } }));
+}
+const { post, previousPost, nextPost } = Astro.props as { post: CollectionEntry<'blog'>; previousPost?: CollectionEntry<'blog'>; nextPost?: CollectionEntry<'blog'> };
+const { Content, headings } = await render(post);
+---
+<BlogPost {...post.data} headings={headings} previousPost={previousPost} nextPost={nextPost}><Content /></BlogPost>
