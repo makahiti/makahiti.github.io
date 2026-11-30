@@ -4,8 +4,7 @@
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
-import { SITE_TITLE } from '../consts';
-import { Font } from 'astro:assets';
+import { SITE_TITLE } from '../site-constants';
 
 interface Props {
 	title: string;
@@ -31,8 +30,25 @@ const { title, description, image = FallbackImage } = Astro.props;
 	href={new URL('rss.xml', Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
+<script is:inline>
+	(() => {
+		const storageKey = 'makahiti-theme';
+		let theme;
 
-<Font cssVariable="--font-atkinson" preload />
+		try {
+			const storedTheme = localStorage.getItem(storageKey);
+			if (storedTheme === 'dark' || storedTheme === 'light') theme = storedTheme;
+		} catch {
+			// Storage can be unavailable in hardened or private browsing contexts.
+		}
+
+		if (!theme) {
+			theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+		}
+
+		document.documentElement.dataset.theme = theme;
+	})();
+</script>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

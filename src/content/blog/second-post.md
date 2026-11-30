@@ -1,6 +1,10 @@
 ---
 title: 'Second post'
+slug: 'second-post'
 description: 'Lorem ipsum dolor sit amet'
+category: 'free'
+lang: 'en'
+draft: true
 pubDate: 'Jul 15 2022'
 heroImage: '../../assets/blog-placeholder-4.jpg'
 ---
