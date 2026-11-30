@@ -44,9 +44,39 @@ test('theme persists and English routes remain isolated', async ({ page }) => {
 	await page.goto('/portfolio/');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', theme ?? 'dark');
 	await page.goto('/en/blog/');
-	await expect(page.getByRole('link', { name: 'English fixture post' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'English MDX fixture 10' })).toBeVisible();
 	await expect(page.getByRole('link', { name: '한국어 테스트 글' })).toHaveCount(0);
 });
+
+for (const locale of [
+	{ prefix: '', newest: 'ko-fixture-10', middle: 'ko-fixture-05', older: 'ko-fixture-04', newer: 'ko-fixture-06', oldest: 'ko-post' },
+	{ prefix: '/en', newest: 'en-fixture-10', middle: 'en-fixture-05', older: 'en-fixture-04', newer: 'en-fixture-06', oldest: 'en-post' },
+]) {
+	test(`${locale.prefix || '/ko'} pagination and same-language post boundaries`, async ({ page }) => {
+		const blogBase = `${locale.prefix}/blog`;
+		await page.goto(`${blogBase}/`);
+		await expect(page.getByRole('navigation', { name: 'Pagination' })).toContainText('1 / 2');
+		await expect(page.getByRole('link', { name: 'Next' })).toHaveAttribute('href', `${blogBase}/page/2/`);
+
+		await page.goto(`${blogBase}/page/2/`);
+		await expect(page.getByRole('navigation', { name: 'Pagination' })).toContainText('2 / 2');
+		await expect(page.getByRole('link', { name: 'Previous' })).toHaveAttribute('href', `${blogBase}/`);
+
+		await page.goto(`${blogBase}/${locale.middle}/`);
+		const postNavigation = page.getByRole('navigation', { name: 'Post navigation' });
+		await expect(postNavigation.locator('a[rel="prev"]')).toHaveAttribute('href', `${blogBase}/${locale.older}/`);
+		await expect(postNavigation.locator('a[rel="next"]')).toHaveAttribute('href', `${blogBase}/${locale.newer}/`);
+
+		await page.goto(`${blogBase}/${locale.newest}/`);
+		await expect(page.locator(`[data-mdx-fixture="${locale.prefix ? 'en' : 'ko'}"]`)).toBeVisible();
+		await expect(page.locator('a[rel="next"]')).toHaveCount(0);
+		await expect(page.locator('a[rel="prev"]')).toHaveAttribute('href', `${blogBase}/${locale.prefix ? 'en-fixture-09' : 'ko-fixture-09'}/`);
+
+		await page.goto(`${blogBase}/${locale.oldest}/`);
+		await expect(page.locator('a[rel="prev"]')).toHaveCount(0);
+		await expect(page.locator('a[rel="next"]')).toHaveAttribute('href', `${blogBase}/${locale.prefix ? 'en-fixture-01' : 'ko-fixture-01'}/`);
+	});
+}
 
 for (const width of [320, 375, 768, 1024, 1440]) {
 	test(`no horizontal page overflow at ${width}px`, async ({ page }) => {
