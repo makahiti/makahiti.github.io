@@ -1,9 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseHead from '../../../components/BaseHead.astro';
-import Footer from '../../../components/Footer.astro';
-import Header from '../../../components/SiteHeader.astro';
-import { isPublishedProject } from '../../../utils/content';
-const projects = await getCollection('projects', (entry) => isPublishedProject(entry) && entry.data.lang === 'en');
+import BaseHead from '../../../components/BaseHead.astro'; import Footer from '../../../components/Footer.astro'; import Header from '../../../components/SiteHeader.astro'; import PortfolioPage from '../../../components/PortfolioPage.astro'; import { getPublishedProjects } from '../../../utils/content'; import { loadProfile } from '../../../utils/profile';
+const projects = await getPublishedProjects('en'); const profile = loadProfile('en');
 ---
-<html lang="en"><head><BaseHead title="Portfolio | MAKAHITI" description="MAKAHITI portfolio" /></head><body><Header /><main><h1>Portfolio</h1>{projects.length ? <ul>{projects.map((project) => <li><a href={`/en/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></li>)}</ul> : <p>English project content is being prepared.</p>}</main><Footer /></body></html>
+<html lang="en"><head><BaseHead title="Portfolio | MAKAHITI" description="MAKAHITI portfolio" locale="en" alternates={{ko:'/portfolio/',en:'/en/portfolio/'}} /></head><body><Header /><main><PortfolioPage locale="en" projects={projects} profile={profile} /></main><Footer /></body></html>

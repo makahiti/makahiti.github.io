@@ -6,10 +6,9 @@ const language = z.enum(['ko', 'en']);
 const category = z.enum(['infra', 'ai', 'dev', 'cs', 'free']);
 
 const blog = defineCollection({
-	// Load Markdown and MDX files in the `src/content/blog/` directory.
-	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+	loader: glob({ base: './src/generated-content/blog', pattern: '**/*.{md,mdx}' }),
 	// Type-check frontmatter using a schema
-	schema: ({ image }) =>
+	schema: () =>
 		z.object({
 			title: z.string(),
 			slug: z.string(),
@@ -21,17 +20,20 @@ const blog = defineCollection({
 			updatedDate: z.coerce.date().optional(),
 			lang: language.default('ko'),
 			translationKey: z.string().optional(),
-			heroImage: z.optional(image()),
-			cover: z.optional(image()),
+			heroImage: z.string().optional(),
+			cover: z.string().optional(),
+			heroAlt: z.string().default(''),
 			series: z.string().optional(),
 			draft: z.boolean().default(true),
+			approved: z.boolean().default(false),
+			trusted: z.boolean().default(false),
 			featured: z.boolean().default(false),
 		}),
 });
 
 const projects = defineCollection({
-	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
-	schema: ({ image }) =>
+	loader: glob({ base: './src/generated-content/projects', pattern: '**/*.{md,mdx}' }),
+	schema: () =>
 		z.object({
 			title: z.string(),
 			slug: z.string(),
@@ -44,13 +46,19 @@ const projects = defineCollection({
 			endDate: z.coerce.date().optional(),
 			lang: language,
 			draft: z.boolean().default(true),
-			github: z.string().url().optional(),
-			demo: z.string().url().optional(),
-			cover: z.optional(image()),
+			approved: z.boolean().default(false),
+			trusted: z.boolean().default(false),
+			github: z.url().optional(),
+			demo: z.url().optional(),
+			cover: z.string().optional(),
 			featured: z.boolean().default(false),
 			translationKey: z.string().optional(),
 			relatedPosts: z.array(z.string()).default([]),
 			achievements: z.array(z.string()).default([]),
+			architecture: z.string().optional(),
+			technicalChallenges: z.array(z.string()).default([]),
+			solutions: z.array(z.string()).default([]),
+			retrospective: z.string().optional(),
 		}),
 });
 

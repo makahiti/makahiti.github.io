@@ -3,4 +3,4 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/SiteHeader.astro';
 ---
-<html lang="en"><head><BaseHead title="Search | MAKAHITI" description="Search posts and projects" /><link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" /><script src="/pagefind/pagefind-component-ui.js" type="module"></script></head><body><Header /><main class="container-list"><h1>Search</h1><pagefind-search data-show-sub-results></pagefind-search></main><Footer /></body></html>
+<html lang="en"><head><BaseHead title="Search | MAKAHITI" description="Search posts and projects" locale="en" /><link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" /><script src="/pagefind/pagefind-component-ui.js" type="module"></script></head><body><Header /><main class="container-list"><h1>Search</h1><pagefind-config bundle-path="/pagefind/" lang="en"></pagefind-config><pagefind-searchbox show-sub-results></pagefind-searchbox></main><Footer /></body></html>

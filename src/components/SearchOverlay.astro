@@ -1,0 +1,51 @@
+---
+interface Props { locale: 'ko' | 'en'; }
+const { locale } = Astro.props;
+const fallback = locale === 'en' ? '/en/search/' : '/search/';
+---
+<dialog id="search-overlay" class="search-overlay" aria-labelledby="search-title">
+	<div class="search-panel">
+		<header><h2 id="search-title">{locale === 'en' ? 'Search' : '검색'}</h2><button class="search-close" type="button" aria-label={locale === 'en' ? 'Close search' : '검색 닫기'}>×</button></header>
+		<p class="search-status" role="status" aria-live="polite"></p>
+		<pagefind-config bundle-path="/pagefind/" lang={locale}></pagefind-config>
+		<pagefind-searchbox show-sub-results></pagefind-searchbox>
+		<noscript><a href={fallback}>{locale === 'en' ? 'Open search page' : '검색 페이지 열기'}</a></noscript>
+	</div>
+</dialog>
+<script is:inline define:vars={{ fallback }}>
+	(() => {
+		const dialog = document.getElementById('search-overlay');
+		const open = document.querySelector('.search-open');
+		const close = dialog?.querySelector('.search-close');
+		const status = dialog?.querySelector('.search-status');
+		let previousFocus;
+		const show = async () => {
+			if (!(dialog instanceof HTMLDialogElement)) { location.href = fallback; return; }
+			previousFocus = document.activeElement;
+			dialog.showModal();
+			try {
+				if (!customElements.get('pagefind-searchbox')) await import('/pagefind/pagefind-component-ui.js');
+			} catch {
+				if (status) status.textContent = 'Search index is available after a production build.';
+			}
+			setTimeout(() => dialog.querySelector('input')?.focus(), 0);
+		};
+		open?.addEventListener('click', show);
+		close?.addEventListener('click', () => dialog?.close());
+		dialog?.addEventListener('close', () => previousFocus?.focus?.());
+		dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+		addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && dialog?.hasAttribute('open')) { event.preventDefault(); event.stopImmediatePropagation(); dialog.close(); return; }
+			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); show(); }
+		}, true);
+	})();
+</script>
+<style>
+	.search-overlay { width: min(44rem, calc(100% - 2rem)); max-height: 85vh; padding: 0; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-primary); }
+	.search-overlay::backdrop { background: rgb(0 0 0 / 70%); }
+	.search-panel { padding: var(--space-6); overflow: auto; }
+	header { display: flex; align-items: center; justify-content: space-between; }
+	header h2 { margin: 0; }
+	.search-close { min-width: 2.75rem; min-height: 2.75rem; }
+	.search-status:empty { display: none; }
+</style>

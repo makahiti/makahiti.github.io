@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { ProfileData } from '../utils/profile';
+interface Props { locale: 'ko' | 'en'; projects: CollectionEntry<'projects'>[]; profile: ProfileData; }
+const { locale, projects, profile } = Astro.props;
+const isEnglish = locale === 'en';
+const prefix = isEnglish ? '/en' : '';
+const featured = projects.filter((project) => project.data.featured);
+const technologies = [...new Set([...projects.flatMap((project) => project.data.techStack), ...(profile.skills ?? [])])].sort();
+const empty = isEnglish ? 'Content is being prepared.' : '콘텐츠를 준비 중입니다.';
+---
+<section id="about"><h1>{profile.name ?? 'Portfolio'}</h1><p>{profile.introduction ?? empty}</p>{profile.contacts?.length ? <ul>{profile.contacts.map((contact) => <li><a href={contact.url}>{contact.label}</a></li>)}</ul> : null}</section>
+<section id="featured"><h2>{isEnglish ? 'Featured projects' : '대표 프로젝트'}</h2>{featured.length ? <ul class="projects">{featured.map((project) => <li><h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p></li>)}</ul> : <p>{empty}</p>}</section>
+<section id="projects"><h2>{isEnglish ? 'All projects' : '전체 프로젝트'}</h2>{projects.length ? <ul class="projects">{projects.map((project) => <li><h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p><p>{project.data.role} · {project.data.techStack.join(', ')}</p></li>)}</ul> : <p>{empty}</p>}</section>
+<section id="skills"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2>{technologies.length ? <ul class="inline">{technologies.map((skill) => <li>{skill}</li>)}</ul> : <p>{empty}</p>}</section>
+<section id="education"><h2>{isEnglish ? 'Education' : '교육'}</h2>{profile.education?.length ? <ul>{profile.education.map((item) => <li>{item.name}{item.period && ` · ${item.period}`}</li>)}</ul> : <p>{empty}</p>}</section>
+<section id="certifications"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2>{profile.certifications?.length ? <ul>{profile.certifications.map((item) => <li>{item.name}{item.date && ` · ${item.date}`}</li>)}</ul> : <p>{empty}</p>}</section>
+<style>
+	section { margin-bottom: var(--space-12); }
+	.projects { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-6); padding: 0; list-style: none; }
+	.projects li { padding: var(--space-5); border: 1px solid var(--color-border); }
+	.inline { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: 0; list-style: none; }
+	@media (max-width: 48rem) { .projects { grid-template-columns: 1fr; } }
+</style>

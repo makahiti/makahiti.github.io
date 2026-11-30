@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props; const { data } = project; const isEnglish = data.lang === 'en';
+---
+<p>{data.description}</p><dl><dt>{isEnglish?'Type':'구분'}</dt><dd>{data.type}</dd><dt>{isEnglish?'Period':'기간'}</dt><dd>{data.startDate.toLocaleDateString()} – {data.endDate?.toLocaleDateString() ?? (isEnglish?'Present':'진행 중')}</dd><dt>{isEnglish?'Status':'상태'}</dt><dd>{data.status}</dd><dt>{isEnglish?'Role':'담당 역할'}</dt><dd>{data.role}</dd><dt>{isEnglish?'Technology':'기술 스택'}</dt><dd>{data.techStack.join(', ')}</dd></dl>
+{data.github || data.demo ? <p>{data.github && <a href={data.github}>GitHub</a>} {data.demo && <a href={data.demo}>{isEnglish?'Live demo':'시연'}</a>}</p> : null}
+{data.architecture && <section><h2>{isEnglish?'System architecture':'시스템 아키텍처'}</h2><p>{data.architecture}</p></section>}
+{data.technicalChallenges.length > 0 && <section><h2>{isEnglish?'Technical challenges':'기술적 문제'}</h2><ul>{data.technicalChallenges.map((item)=><li>{item}</li>)}</ul></section>}
+{data.solutions.length > 0 && <section><h2>{isEnglish?'Solutions':'해결 과정'}</h2><ul>{data.solutions.map((item)=><li>{item}</li>)}</ul></section>}
+{data.achievements.length > 0 && <section><h2>{isEnglish?'Verified outcomes':'검증된 기술적 성과'}</h2><ul>{data.achievements.map((item)=><li>{item}</li>)}</ul></section>}
+{data.retrospective && <section><h2>{isEnglish?'Retrospective':'회고'}</h2><p>{data.retrospective}</p></section>}
+{data.relatedPosts.length > 0 && <section><h2>{isEnglish?'Related posts':'관련 기술 글'}</h2><ul>{data.relatedPosts.map((href)=><li><a href={href}>{href}</a></li>)}</ul></section>}

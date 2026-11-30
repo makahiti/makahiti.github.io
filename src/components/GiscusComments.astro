@@ -2,6 +2,9 @@
 const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
 const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 const configured = Boolean(repoId && categoryId);
+interface Props { locale?: 'ko' | 'en'; }
+const { locale = 'ko' } = Astro.props;
+const theme = 'transparent_dark';
 ---
 
 <section class="comments" aria-label="Comments">
@@ -18,12 +21,20 @@ const configured = Boolean(repoId && categoryId);
 			data-reactions-enabled="1"
 			data-emit-metadata="0"
 			data-input-position="top"
-			data-theme="preferred_color_scheme"
-			data-lang="ko"
+			data-theme={theme}
+			data-lang={locale}
 			crossorigin="anonymous"
 			async></script>
 	) : <p>Giscus will appear after repository and category IDs are configured.</p>}
 </section>
+<script>
+	const sendTheme = (theme: 'dark' | 'light') => {
+		const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+		iframe?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'transparent_dark' } } }, 'https://giscus.app');
+	};
+	addEventListener('makahiti-theme-change', (event) => sendTheme((event as CustomEvent<'dark' | 'light'>).detail));
+	addEventListener('message', (event) => { if (event.origin === 'https://giscus.app') sendTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }, { once: true });
+</script>
 
 <style>
 	.comments { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--color-border); }

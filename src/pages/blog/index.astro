@@ -1,138 +1,16 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/SiteHeader.astro';
 import Pagination from '../../components/Pagination.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../site-constants';
-import { isPublishedBlogPost, POSTS_PER_PAGE, sortPosts } from '../../utils/content';
-
-const allPosts = sortPosts(await getCollection('blog', isPublishedBlogPost));
+import PostList from '../../components/PostList.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../config/site';
+import { getPublishedPosts, POSTS_PER_PAGE } from '../../utils/content';
+const allPosts = await getPublishedPosts('ko');
 const posts = allPosts.slice(0, POSTS_PER_PAGE);
 const lastPage = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
-const categories = [...new Set(allPosts.map((post) => post.data.category))];
-const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))].sort();
 ---
-
-<!doctype html>
-<html lang="ko">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: var(--width-list);
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: var(--color-text-primary);
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: var(--color-text-secondary);
-			}
-			.description { color: var(--color-text-secondary); }
-			.meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-			.category, .tag { font-size: var(--font-size-meta); }
-			.category { color: var(--category-color, var(--color-accent)); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
-			.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-			.tag { color: var(--color-text-secondary); }
-			[data-category='infra'] { --category-color: var(--color-category-infra); }
-			[data-category='ai'] { --category-color: var(--color-category-ai); }
-			[data-category='dev'] { --category-color: var(--color-category-dev); }
-			[data-category='cs'] { --category-color: var(--color-category-cs); }
-			[data-category='free'] { --category-color: var(--color-category-free); }
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: var(--color-accent);
-			}
-			ul a:hover img {
-				outline: 1px solid var(--color-border);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>Blog</h1>
-			<!--
-			<h1>블로그</h1>
-			-->
-			<nav class="filters" aria-label="Post filters">
-				{categories.map((category) => <a href={`/blog/category/${category}/`}>{category}</a>)}
-				{tags.map((tag) => <a href={`/blog/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}
-			</nav>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li data-category={post.data.category}>
-							<a href={`/blog/${post.data.slug}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="description">{post.data.description}</p>
-								<div class="meta">
-									<span class="category">{post.data.category}</span>
-									<span class="date"><FormattedDate date={post.data.pubDate} /></span>
-								</div>
-								{post.data.tags.length > 0 && <div class="tags">{post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-			<Pagination currentPage={1} lastPage={lastPage} basePath="/blog/" />
-		</main>
-		<Footer />
-	</body>
-</html>
+<!doctype html><html lang="ko"><head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} locale="ko" alternates={{ ko: '/blog/', en: '/en/blog/' }} /></head><body>
+	<Header /><main class="container-list"><h1>Blog</h1><CategoryNav locale="ko" /><PostList posts={posts} locale="ko" /><Pagination currentPage={1} lastPage={lastPage} basePath="/blog/" /></main><Footer />
+</body></html>

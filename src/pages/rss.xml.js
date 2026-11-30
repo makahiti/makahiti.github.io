@@ -1,10 +1,9 @@
-import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../site-constants';
-import { isPublishedBlogPost } from '../utils/content';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../config/site';
+import { getPublishedPosts } from '../utils/content';
 
 export async function GET(context) {
-	const posts = await getCollection('blog', isPublishedBlogPost);
+	const posts = await getPublishedPosts('ko');
 	return rss({
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,

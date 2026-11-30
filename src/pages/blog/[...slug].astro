@@ -1,21 +1,22 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { isPublishedBlogPost } from '../../utils/content';
+import { findTranslation, getPublishedPosts } from '../../utils/content';
 
 export async function getStaticPaths() {
-	const posts = (await getCollection('blog', isPublishedBlogPost)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	const posts = await getPublishedPosts('ko');
+	const allPosts = await getCollection('blog');
 	return posts.map((post, index) => ({
 		params: { slug: post.data.slug },
-		props: { post, previousPost: posts[index + 1], nextPost: posts[index - 1] },
+		props: { post, previousPost: posts[index + 1], nextPost: posts[index - 1], translation: findTranslation(post, allPosts) },
 	}));
 }
-type Props = { post: CollectionEntry<'blog'>; previousPost?: CollectionEntry<'blog'>; nextPost?: CollectionEntry<'blog'> };
+type Props = { post: CollectionEntry<'blog'>; previousPost?: CollectionEntry<'blog'>; nextPost?: CollectionEntry<'blog'>; translation?: CollectionEntry<'blog'> };
 
-const { post, previousPost, nextPost } = Astro.props;
+const { post, previousPost, nextPost, translation } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data} headings={headings} previousPost={previousPost} nextPost={nextPost}>
+<BlogPost {...post.data} headings={headings} previousPost={previousPost} nextPost={nextPost} translationHref={translation ? `/en/blog/${translation.data.slug}/` : '/en/blog/'} translationMissing={!translation}>
 	<Content />
 </BlogPost>

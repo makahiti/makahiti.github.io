@@ -1,10 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../../components/BaseHead.astro';
+import CategoryNav from '../../../components/CategoryNav.astro';
 import Footer from '../../../components/Footer.astro';
-import PostList from '../../../components/PostList.astro';
 import Header from '../../../components/SiteHeader.astro';
-import { isPublishedBlogPost, sortPosts } from '../../../utils/content';
-const posts = sortPosts(await getCollection('blog', (entry) => isPublishedBlogPost(entry) && entry.data.lang === 'en'));
+import Pagination from '../../../components/Pagination.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPublishedPosts, POSTS_PER_PAGE } from '../../../utils/content';
+const allPosts = await getPublishedPosts('en');
+const posts = allPosts.slice(0, POSTS_PER_PAGE);
+const lastPage = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
 ---
-<html lang="en"><head><BaseHead title="Blog | MAKAHITI" description="English posts" /></head><body><Header /><main class="container-list"><h1>Blog</h1><PostList posts={posts} basePath="/en/blog" /></main><Footer /></body></html>
+<html lang="en"><head><BaseHead title="Blog | MAKAHITI" description="English posts" locale="en" alternates={{ ko: '/blog/', en: '/en/blog/' }} /></head><body>
+	<Header /><main class="container-list"><h1>Blog</h1><CategoryNav locale="en" /><PostList posts={posts} locale="en" /><Pagination currentPage={1} lastPage={lastPage} basePath="/en/blog/" /></main><Footer />
+</body></html>

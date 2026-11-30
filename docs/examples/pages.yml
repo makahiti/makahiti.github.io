@@ -1,0 +1,66 @@
+media:
+  input: media
+  output: media
+  rename: safe
+  categories: [image]
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: content/blog
+    format: yaml-frontmatter
+    view:
+      fields: [title, lang, category, pubDate, draft, approved]
+      default: { sort: pubDate, order: desc }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: slug, type: string, required: true }
+      - { name: description, type: text, required: true }
+      - { name: category, type: select, options: [infra, ai, dev, cs, free], required: true }
+      - { name: tags, type: string, list: true }
+      - { name: pubDate, type: date, required: true }
+      - { name: updatedDate, type: date }
+      - { name: lang, type: select, options: [ko, en], required: true }
+      - { name: translationKey, type: string }
+      - { name: heroImage, type: image }
+      - { name: heroAlt, type: string }
+      - { name: draft, type: boolean, default: true }
+      - { name: approved, type: boolean, default: false }
+      - { name: trusted, type: boolean, default: false }
+      - { name: body, type: rich-text }
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    format: yaml-frontmatter
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: slug, type: string, required: true }
+      - { name: description, type: text, required: true }
+      - { name: role, type: string, required: true }
+      - { name: techStack, type: string, list: true }
+      - { name: type, type: select, options: [personal, team], required: true }
+      - { name: status, type: select, options: [in-progress, completed, maintained, archived], required: true }
+      - { name: startDate, type: date, required: true }
+      - { name: endDate, type: date }
+      - { name: lang, type: select, options: [ko, en], required: true }
+      - { name: draft, type: boolean, default: true }
+      - { name: approved, type: boolean, default: false }
+      - { name: github, type: string }
+      - { name: demo, type: string }
+      - { name: cover, type: image }
+      - { name: achievements, type: string, list: true }
+      - { name: body, type: rich-text }
+  - name: profile
+    label: Profile data
+    type: file
+    path: data/profile.json
+    fields:
+      - { name: approved, type: boolean, default: false }
+      - { name: ko, type: object }
+      - { name: en, type: object }
+
+settings:
+  content:
+    merge: true

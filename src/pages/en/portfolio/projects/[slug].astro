@@ -1,14 +1,6 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-import BaseHead from '../../../../components/BaseHead.astro';
-import Footer from '../../../../components/Footer.astro';
-import Header from '../../../../components/SiteHeader.astro';
-import { isPublishedProject } from '../../../../utils/content';
-export async function getStaticPaths() {
-	const projects = await getCollection('projects', (entry) => isPublishedProject(entry) && entry.data.lang === 'en');
-	return projects.map((project) => ({ params: { slug: project.data.slug }, props: project }));
-}
-const project = Astro.props as CollectionEntry<'projects'>;
-const { Content } = await render(project);
+import { getCollection, render, type CollectionEntry } from 'astro:content'; import BaseHead from '../../../../components/BaseHead.astro'; import Footer from '../../../../components/Footer.astro'; import Header from '../../../../components/SiteHeader.astro'; import ProjectDetail from '../../../../components/ProjectDetail.astro'; import { findTranslation, getPublishedProjects } from '../../../../utils/content';
+export async function getStaticPaths(){const projects=await getPublishedProjects('en');const all=await getCollection('projects');return projects.map((project)=>({params:{slug:project.data.slug},props:{project,translation:findTranslation(project,all)}}));}
+const {project,translation}=Astro.props as {project:CollectionEntry<'projects'>;translation?:CollectionEntry<'projects'>}; const {Content}=await render(project); const languageHref=translation?`/portfolio/projects/${translation.data.slug}/`:'/portfolio/';
 ---
-<html lang="en"><head><BaseHead title={`${project.data.title} | MAKAHITI`} description={project.data.description} image={project.data.cover} /></head><body><Header /><main class="container-prose" data-pagefind-body><h1>{project.data.title}</h1><p>{project.data.description}</p><Content /></main><Footer /></body></html>
+<html lang="en"><head><BaseHead title={`${project.data.title} | MAKAHITI`} description={project.data.description} image={project.data.cover} locale="en" /></head><body><Header languageHref={languageHref} translationMissing={!translation}/><main class="container-prose" data-pagefind-body><h1>{project.data.title}</h1><ProjectDetail project={project}/><Content /></main><Footer /></body></html>

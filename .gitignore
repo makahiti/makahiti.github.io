@@ -5,9 +5,14 @@ dist/
 
 # dependencies
 node_modules/
+src/generated-content/
+public/content-media/
+test-results/
+playwright-report/
 
 # logs
 npm-debug.log*
+debug.log
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*

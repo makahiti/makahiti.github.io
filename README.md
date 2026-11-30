@@ -1,6 +1,20 @@
-# STEP 06 완료 — 설계 인수인계
-기존 STEP 05 문서를 포함한 통합 패키지. docs/DESIGN_SYSTEM.md 및 DECISIONS.md를 갱신했으며 AGENTS.append.md에 지침을 추가했다. 나머지 STEP 05 문서는 원본 유지.
+# MAKAHITI
 
-로컬 Astro 저장소의 docs/에 문서를 병합하고 references/는 개발용 참조로 보관한다. AGENTS.append.md는 기존 AGENTS.md에 병합한다. 참조 이미지의 공개 커밋 및 배포는 권리 확인 전 금지. 기존 파일을 무조건 덮어쓰지 말고 변경점을 검토한다.
+Astro 기반 기술 블로그 및 포트폴리오입니다. 사이트 코드는 공개 저장소에, 실제 콘텐츠와 원본 이미지는 별도 private `blog-content` 저장소에 둡니다.
 
-STEP 07 시작 시 기존 저장소 상태, 빌드, Git 상태를 확인하고 Foundation → Design System → Blog → Portfolio 순으로 구현한다. 미확정 CMS 인증/트리거 등은 별도 결정한다. 이 패키지는 코드 구현물이 아니다.
+## 로컬 검증
+
+```powershell
+npm.cmd ci
+$env:CONTENT_SOURCE='tests/fixtures/content'
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:security
+node tools/check-links.mjs
+npm.cmd run dev
+```
+
+`npm run dev`는 Astro background 모드로 실행됩니다. `npm run astro -- dev status`와 `npm run astro -- dev stop`으로 관리합니다.
+
+운영 및 콘텐츠 구조는 [개발 문서](docs/DEVELOPMENT.md), [콘텐츠 관리](docs/CONTENT_MANAGEMENT.md), [배포](docs/DEPLOYMENT.md), [테스트 보고서](docs/TEST_REPORT.md)를 참고하십시오.

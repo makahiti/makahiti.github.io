@@ -1,9 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
+import { localePrefix, type SiteLocale } from '../config/site';
 
-interface Props { posts: CollectionEntry<'blog'>[]; basePath?: string; }
-const { posts, basePath = '/blog' } = Astro.props;
+interface Props { posts: CollectionEntry<'blog'>[]; locale?: SiteLocale; }
+const { posts, locale = 'ko' } = Astro.props;
+const basePath = `${localePrefix(locale)}/blog`;
 ---
 
 {posts.length === 0 ? <p>No published posts.</p> : (
@@ -13,11 +15,11 @@ const { posts, basePath = '/blog' } = Astro.props;
 				<a class="post-title" href={`${basePath}/${post.data.slug}/`}>{post.data.title}</a>
 				<p>{post.data.description}</p>
 				<div class="meta">
-					<a class="category" href={`/blog/category/${post.data.category}/`}>{post.data.category}</a>
-					<FormattedDate date={post.data.pubDate} />
+					<a class="category" href={`${basePath}/category/${post.data.category}/`}>{post.data.category}</a>
+					<FormattedDate date={post.data.pubDate} locale={locale} />
 				</div>
 				{post.data.tags.length > 0 && (
-					<div class="tags">{post.data.tags.map((tag) => <a href={`/blog/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}</div>
+					<div class="tags">{post.data.tags.map((tag) => <a href={`${basePath}/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}</div>
 				)}
 			</li>
 		))}

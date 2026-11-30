@@ -18,6 +18,12 @@ Pages CMS → 비공개 저장소 → 승인된 콘텐츠 내보내기 → Astro
 - 공개 저장소에는 원본 콘텐츠를 커밋하지 않고 빌드 작업 공간에서만 사용한다.
 - 통합 검색은 Pagefind, 댓글은 Giscus, 코드 하이라이팅은 Shiki, 다이어그램은 Mermaid를 사용한다. 세부 설치와 연동은 각 구현 단계에서 검증한다.
 
+## 현재 구현
+- `CONTENT_SOURCE`의 `content/`, `data/`, `media/`를 `tools/prepare-content.mjs`가 검증한다.
+- `draft: false` 및 `approved: true`인 항목과 참조 이미지 허용 목록만 Git에서 제외된 생성 경로로 복사한다.
+- 배포는 private 저장소 checkout 실패 또는 콘텐츠 검증 실패 시 중단한다.
+- 로컬 및 자동 테스트는 `tests/fixtures/content`를 외부 source로 주입한다.
+
 ## 검증 및 보안
 - 초안 본문/제목/이미지의 고유 테스트 문자열이 HTML, 검색 인덱스, RSS, Sitemap, 공개 이미지, 로그 및 공개 아티팩트에 없는지 확인.
 - 공개 이미지 경로는 명시적 허용 목록으로 제한. 경로 탈출 및 외부 파일 참조 거부.

@@ -1,0 +1,15 @@
+---
+import { BLOG_CATEGORIES, localePrefix, type SiteLocale } from '../config/site';
+interface Props { locale: SiteLocale; current?: string; }
+const { locale, current = 'all' } = Astro.props;
+const base = `${localePrefix(locale)}/blog`;
+---
+<nav class="category-nav" aria-label={locale === 'en' ? 'Blog categories' : '블로그 카테고리'}>
+	<a class:list={{ active: current === 'all' }} href={`${base}/`}>ALL</a>
+	{BLOG_CATEGORIES.map((category) => <a class:list={{ active: current === category }} href={`${base}/category/${category}/`}>{category.toUpperCase()}</a>)}
+</nav>
+<style>
+	.category-nav { display: flex; gap: var(--space-4); margin-block: var(--space-6); overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+	.category-nav a { flex: none; padding-block: var(--space-3); color: var(--color-text-secondary); text-decoration: none; }
+	.category-nav a.active { color: var(--color-text-primary); border-bottom: 2px solid var(--color-accent); }
+</style>

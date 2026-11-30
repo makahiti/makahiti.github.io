@@ -1,21 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import Header from '../../components/SiteHeader.astro';
-import { isPublishedProject } from '../../utils/content';
-
-const projects = await getCollection('projects', (entry) => isPublishedProject(entry) && entry.data.lang === 'ko');
-const technologies = [...new Set(projects.flatMap((project) => project.data.techStack))].sort();
+import BaseHead from '../../components/BaseHead.astro'; import Footer from '../../components/Footer.astro'; import Header from '../../components/SiteHeader.astro'; import PortfolioPage from '../../components/PortfolioPage.astro'; import { getPublishedProjects } from '../../utils/content'; import { loadProfile } from '../../utils/profile';
+const projects = await getPublishedProjects('ko'); const profile = loadProfile('ko');
 ---
-
-<html lang="ko"><head><BaseHead title="Portfolio | MAKAHITI" description="MAKAHITI portfolio" /></head><body>
-	<Header /><main>
-		<h1>Portfolio</h1>
-		<section><h2>About</h2><p>Profile content is being prepared.</p></section>
-		<section><h2>Tech stack</h2>{technologies.length ? <ul>{technologies.map((technology) => <li>{technology}</li>)}</ul> : <p>Project-based technology information is being prepared.</p>}</section>
-		<section><h2>Projects</h2>{projects.length ? <ul class="projects">{projects.map((project) => <li><h3><a href={`/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p><p><strong>Role:</strong> {project.data.role}</p><p>{project.data.techStack.join(', ')}</p></li>)}</ul> : <p>No published projects yet.</p>}</section>
-	</main><Footer />
-</body></html>
-
-<style>.projects { padding: 0; list-style: none; }.projects li { padding-block: var(--space-6); border-bottom: 1px solid var(--color-border); }</style>
+<html lang="ko"><head><BaseHead title="Portfolio | MAKAHITI" description="MAKAHITI portfolio" locale="ko" alternates={{ko:'/portfolio/',en:'/en/portfolio/'}} /></head><body><Header /><main><PortfolioPage locale="ko" projects={projects} profile={profile} /></main><Footer /></body></html>

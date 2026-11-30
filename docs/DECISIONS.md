@@ -20,5 +20,8 @@
 | D16 | 6종 UI 구성 | 확정 |
 | D17 | 세부 토큰, 타이밍, 여백, breakpoint | 초기 구현 기준 / 검증 필요 |
 | D18 | 공개 사이트 URL `https://makahiti.github.io` | 확정 |
+| D19 | 공개 조건은 `draft: false`와 `approved: true`를 모두 명시 | 구현 |
+| D20 | private 콘텐츠는 빌드 작업공간의 Git 제외 생성 캐시로만 전달 | 구현 |
+| D21 | 공개 MDX는 검토된 `trusted: true` 항목만 허용 | 구현 |
 
 비공개 초안은 공개 저장소의 draft 속성만으로 보호할 수 없으므로 별도 private 저장소를 선택했다. 확정 사항과 제안 사항이 충돌할 경우 확정 사항을 우선하고 변경은 사용자와 협의한다.

@@ -9,5 +9,5 @@ import Header from '../components/SiteHeader.astro';
 	<link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" />
 	<script src="/pagefind/pagefind-component-ui.js" type="module"></script>
 </head><body>
-	<Header /><main class="container-list"><h1>Search</h1><pagefind-search data-show-sub-results></pagefind-search></main><Footer />
+	<Header /><main class="container-list"><h1>Search</h1><pagefind-config bundle-path="/pagefind/" lang="ko"></pagefind-config><pagefind-searchbox show-sub-results></pagefind-searchbox></main><Footer />
 </body></html>

@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
@@ -12,6 +11,8 @@ type Props = CollectionEntry<'blog'>['data'] & {
 	headings?: MarkdownHeading[];
 	previousPost?: CollectionEntry<'blog'>;
 	nextPost?: CollectionEntry<'blog'>;
+	translationHref?: string;
+	translationMissing?: boolean;
 };
 
 const {
@@ -20,12 +21,15 @@ const {
 	pubDate,
 	updatedDate,
 	heroImage,
+	heroAlt = '',
 	category = 'free',
 	tags = [],
 	lang = 'ko',
 	headings = [],
 	previousPost,
 	nextPost,
+	translationHref,
+	translationMissing = false,
 } = Astro.props;
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const blogBase = lang === 'en' ? '/en/blog' : '/blog';
@@ -33,7 +37,7 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 
 <html lang={lang}>
 	<head>
-		<BaseHead title={title} description={description} image={heroImage} type="article" publishedTime={pubDate} modifiedTime={updatedDate} tags={tags} />
+		<BaseHead title={title} description={description} image={heroImage} type="article" publishedTime={pubDate} modifiedTime={updatedDate} tags={tags} locale={lang} alternates={translationHref && !translationMissing ? { [lang]: Astro.url.pathname, [lang === 'en' ? 'ko' : 'en']: translationHref } : { [lang]: Astro.url.pathname }} />
 		<style>
 			main {
 				width: calc(100% - 2em);
@@ -54,6 +58,9 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 				padding: 1em;
 				color: var(--color-text-primary);
 			}
+			.article-grid { width: min(calc(100% - 2 * var(--page-gutter)), var(--width-site)); margin: auto; }
+			.toc-desktop { display: none; }
+			.toc-mobile summary { cursor: pointer; font-weight: var(--font-weight-semibold); }
 			.title {
 				margin-bottom: 1em;
 				padding: 1em 0;
@@ -82,18 +89,29 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			.post-navigation .next { text-align: right; }
 			.copy-code { position: absolute; inset: var(--space-2) var(--space-2) auto auto; }
 			.prose pre { position: relative; }
+			.prose pre[data-language]::before { content: attr(data-language); position: absolute; inset: var(--space-2) auto auto var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-meta); text-transform: uppercase; }
+			.article-body img { cursor: zoom-in; }
+			.image-lightbox { max-width: min(90vw, 70rem); padding: var(--space-4); border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-primary); }
+			.image-lightbox img { max-height: 80vh; }
+			.code-status { position: absolute; inset: auto auto var(--space-2) var(--space-2); }
+			@media (min-width: 64rem) {
+				.article-grid { display: grid; grid-template-columns: minmax(0, var(--width-prose)) 16rem; gap: var(--space-8); align-items: start; }
+				.prose { width: 100%; max-width: none; }
+				.toc-mobile { display: none; }
+				.toc-desktop { display: block; position: sticky; top: var(--space-6); max-height: calc(100vh - var(--space-12)); overflow: auto; }
+			}
 		</style>
 	</head>
 
 	<body>
 		<div class="reading-progress" aria-hidden="true"></div>
-		<Header />
+		<Header languageHref={translationHref} translationMissing={translationMissing} />
 		<main>
 			<article>
 				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+					{heroImage && <img width="1020" height="510" src={`/content-media/${heroImage.replace(/^media\//, '')}`} alt={heroAlt} />}
 				</div>
-				<div class="prose">
+				<div class="article-grid"><div class="prose">
 					<div class="title">
 						<div class="date">
 							<FormattedDate date={pubDate} />
@@ -108,21 +126,27 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 						{tags.length > 0 && <div class="tags">{tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
 						<hr />
 					</div>
-					{toc.length > 0 && <nav class="toc" aria-label="Table of contents"><strong>Contents</strong><ol>{toc.map((heading) => <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>}
-					<div data-pagefind-body>
+					{toc.length > 0 && <details class="toc toc-mobile"><summary>Contents</summary><ol>{toc.map((heading) => <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></details>}
+					<div class="article-body" data-pagefind-body>
 					<slot />
 					</div>
 					<nav class="post-navigation" aria-label="Post navigation">
 						<div>{previousPost && <a rel="prev" href={`${blogBase}/${previousPost.data.slug}/`}>← {previousPost.data.title}</a>}</div>
 						<div class="next">{nextPost && <a rel="next" href={`${blogBase}/${nextPost.data.slug}/`}>{nextPost.data.title} →</a>}</div>
 					</nav>
-					<GiscusComments />
-				</div>
+					<GiscusComments locale={lang} />
+				</div>{toc.length > 0 && <nav class="toc toc-desktop" aria-label="Table of contents"><strong>Contents</strong><ol>{toc.map((heading) => <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav>}</div>
 			</article>
 		</main>
+		<dialog class="image-lightbox" aria-label={lang === 'en' ? 'Expanded image' : '확대 이미지'}><button type="button">{lang === 'en' ? 'Close' : '닫기'}</button><figure><img alt="" /><figcaption></figcaption></figure></dialog>
 		<Footer />
 		<script>
-			for (const code of document.querySelectorAll<HTMLElement>('pre > code.language-mermaid')) {
+			const announce = (pre: HTMLElement, message: string) => {
+				let status = pre.querySelector<HTMLElement>('.code-status');
+				if (!status) { status = document.createElement('span'); status.className = 'code-status sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); pre.append(status); }
+				status.textContent = message;
+			};
+			for (const code of document.querySelectorAll<HTMLElement>('pre[data-language="mermaid"] > code')) {
 				const pre = code.parentElement;
 				if (!pre) continue;
 				pre.className = 'mermaid';
@@ -131,7 +155,8 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			if (document.querySelector('.mermaid')) {
 				const { default: mermaid } = await import('mermaid');
 				mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: document.documentElement.dataset.theme === 'light' ? 'default' : 'dark' });
-				await mermaid.run({ querySelector: '.mermaid', suppressErrors: true });
+				try { await mermaid.run({ querySelector: '.mermaid', suppressErrors: false }); }
+				catch { for (const diagram of document.querySelectorAll('.mermaid')) diagram.insertAdjacentHTML('afterend', '<p role="alert">Diagram could not be rendered.</p>'); }
 			}
 
 			for (const pre of document.querySelectorAll<HTMLElement>('pre:not(.mermaid)')) {
@@ -140,12 +165,23 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 				button.className = 'copy-code';
 				button.textContent = 'Copy';
 				button.addEventListener('click', async () => {
-					await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
-					button.textContent = 'Copied';
+					try { await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? ''); button.textContent = 'Copied'; announce(pre, 'Code copied'); }
+					catch { button.textContent = 'Copy failed'; announce(pre, 'Code copy failed'); }
 					setTimeout(() => { button.textContent = 'Copy'; }, 1500);
 				});
 				pre.append(button);
 			}
+			addEventListener('makahiti-theme-change', () => location.reload());
+			const lightbox = document.querySelector<HTMLDialogElement>('.image-lightbox');
+			const lightboxImage = lightbox?.querySelector<HTMLImageElement>('img');
+			const caption = lightbox?.querySelector<HTMLElement>('figcaption');
+			for (const image of document.querySelectorAll<HTMLImageElement>('.article-body img')) {
+				if (image.title) { const figure = image.closest('figure'); if (figure && !figure.querySelector('figcaption')) { const imageCaption = document.createElement('figcaption'); imageCaption.textContent = image.title; figure.append(imageCaption); } }
+				image.tabIndex = 0; image.setAttribute('role', 'button'); image.setAttribute('aria-label', `${image.alt || 'Image'} - expand`);
+				const showImage = () => { if (lightbox && lightboxImage && caption) { lightboxImage.src = image.currentSrc || image.src; lightboxImage.alt = image.alt; caption.textContent = image.title || image.alt; lightbox.showModal(); } };
+				image.addEventListener('click', showImage); image.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showImage(); } });
+			}
+			lightbox?.querySelector('button')?.addEventListener('click', () => lightbox.close());
 
 			const progress = document.querySelector<HTMLElement>('.reading-progress');
 			const updateProgress = () => {

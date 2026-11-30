@@ -1,0 +1,29 @@
+# 콘텐츠 관리
+
+## private 저장소 구조
+
+```text
+blog-content/
+  .pages.yml
+  content/blog/
+  content/projects/
+  data/profile.json
+  media/
+```
+
+`docs/examples/pages.yml`을 private 저장소의 `.pages.yml` 시작점으로 복사한다. Pages CMS 연결과 private 저장소 권한 승인은 사용자가 수행한다.
+
+## 공개 조건
+
+- `draft: false`와 `approved: true`를 모두 명시해야 공개된다.
+- `draft` 또는 `approved` 누락은 비공개다.
+- 언어는 `ko`, `en`, 카테고리는 `infra`, `ai`, `dev`, `cs`, `free`만 허용한다.
+- slug는 언어와 컬렉션 안에서 고유해야 한다.
+- 공개 MDX는 신뢰된 작성자가 검토한 경우에만 `trusted: true`를 명시한다.
+- 이미지 경로는 `media/` 아래 상대 경로만 허용한다. 경로 탈출, 절대 경로, URL은 거부한다.
+
+파이프라인은 승인 항목과 그 항목이 참조한 이미지만 생성 캐시에 복사한다. 오류가 있으면 기존 캐시를 교체하기 전에 실패한다.
+
+Pages CMS rich-text 편집기가 임의 Astro 컴포넌트를 포함한 MDX를 무손실 왕복 편집한다고 가정하지 않는다. MDX는 코드 검토 방식으로 운영한다.
+
+과거 공개 Git 커밋에 포함됐던 샘플 초안과 이미지는 현재 트리에서 삭제했지만 Git 이력에는 남는다. 이력 재작성이나 강제 푸시는 수행하지 않았다.

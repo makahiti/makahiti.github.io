@@ -1,18 +1,19 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../../../components/BaseHead.astro';
 import Footer from '../../../../components/Footer.astro';
 import PostList from '../../../../components/PostList.astro';
 import Header from '../../../../components/SiteHeader.astro';
-import { isPublishedBlogPost, sortPosts } from '../../../../utils/content';
+import CategoryNav from '../../../../components/CategoryNav.astro';
+import { BLOG_CATEGORIES } from '../../../../config/site';
+import { getPublishedPosts } from '../../../../utils/content';
 
 export async function getStaticPaths() {
-	const posts = sortPosts(await getCollection('blog', isPublishedBlogPost));
-	return [...new Set(posts.map((post) => post.data.category))].map((category) => ({ params: { category }, props: { category, posts: posts.filter((post) => post.data.category === category) } }));
+	const posts = await getPublishedPosts('ko');
+	return BLOG_CATEGORIES.map((category) => ({ params: { category }, props: { category, posts: posts.filter((post) => post.data.category === category) } }));
 }
 const { category, posts } = Astro.props;
 ---
 
 <html lang="ko"><head><BaseHead title={`${category} posts`} description={`${category} category posts`} /></head><body>
-	<Header /><main class="container-list"><p><a href="/blog/">All posts</a></p><h1>{category.toUpperCase()}</h1><PostList posts={posts} /></main><Footer />
+	<Header /><main class="container-list"><h1>{category.toUpperCase()}</h1><CategoryNav locale="ko" current={category} /><PostList posts={posts} locale="ko" /></main><Footer />
 </body></html>

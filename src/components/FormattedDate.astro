@@ -1,13 +1,14 @@
 ---
 interface Props {
 	date: Date;
+	locale?: 'ko' | 'en';
 }
 
-const { date } = Astro.props;
+const { date, locale = 'ko' } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
-	{date.toLocaleDateString('ko-KR', {
+	{date.toLocaleDateString(locale === 'en' ? 'en-US' : 'ko-KR', {
 		year: 'numeric',
 		month: 'short',
 		day: 'numeric',

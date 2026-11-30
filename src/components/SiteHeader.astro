@@ -1,14 +1,18 @@
 ---
-import { SITE_TITLE } from '../site-constants';
+import { SITE_TITLE } from '../config/site';
 import HeaderLink from './HeaderLink.astro';
+import SearchOverlay from './SearchOverlay.astro';
+interface Props { languageHref?: string; translationMissing?: boolean; }
+const { languageHref: explicitLanguageHref, translationMissing = false } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 const isEnglish = Astro.url.pathname.startsWith('/en/');
 const prefix = isEnglish ? '/en' : '';
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/en/, '');
 const section = pathWithoutLocale.split('/').filter(Boolean)[0];
-const languageHref = section && ['blog', 'portfolio', 'search'].includes(section)
+const fallbackLanguageHref = section && ['blog', 'portfolio', 'search'].includes(section)
 	? `${isEnglish ? '' : '/en'}/${section}/`
 	: isEnglish ? '/' : '/en/';
+const languageHref = explicitLanguageHref ?? fallbackLanguageHref;
 ---
 
 <header>
@@ -18,18 +22,20 @@ const languageHref = section && ['blog', 'portfolio', 'search'].includes(section
 			<HeaderLink href={`${prefix}/`}>{isEnglish ? 'Home' : <Fragment>&#54856;</Fragment>}</HeaderLink>
 			<HeaderLink href={`${prefix}/blog/`}>{isEnglish ? 'Blog' : <Fragment>&#48660;&#47196;&#44536;</Fragment>}</HeaderLink>
 			<HeaderLink href={`${prefix}/portfolio/`}>Portfolio</HeaderLink>
-			<HeaderLink href={`${prefix}/search/`}>Search</HeaderLink>
-			<a href={languageHref} hreflang={isEnglish ? 'ko' : 'en'}>{isEnglish ? 'KO' : 'EN'}</a>
+			<button class="search-open" type="button" aria-haspopup="dialog" aria-controls="search-overlay">Search <kbd>⌘K</kbd></button>
+			<a href={languageHref} hreflang={isEnglish ? 'ko' : 'en'} title={translationMissing ? (isEnglish ? 'No Korean translation; opening section' : '번역이 없어 영어 섹션으로 이동') : undefined}>{isEnglish ? 'KO' : 'EN'}</a>
 		</div>
 		{!isHome && <button class="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>}
 	</nav>
 </header>
+<SearchOverlay locale={isEnglish ? 'en' : 'ko'} />
 <script>
 	const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
 	button?.addEventListener('click', () => {
 		const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
 		document.documentElement.dataset.theme = next;
 		try { localStorage.setItem('makahiti-theme', next); } catch {}
+		dispatchEvent(new CustomEvent('makahiti-theme-change', { detail: next }));
 	});
 </script>
 <style>
@@ -38,6 +44,8 @@ const languageHref = section && ['blog', 'portfolio', 'search'].includes(section
 	nav a { padding: var(--space-4) var(--space-3); color: var(--color-text-primary); text-decoration: none; }
 	.wordmark { padding-inline-start: 0; font-family: var(--font-family-wordmark); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-wide); }
 	.internal-links { display: flex; margin-inline-start: auto; }
+	.internal-links button { border: 0; background: transparent; color: var(--color-text-primary); }
+	kbd { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 	.internal-links :global(a.active) { color: var(--color-accent); }
 	.theme-toggle { margin-inline-start: var(--space-3); }
 	@media (max-width: 30rem) {

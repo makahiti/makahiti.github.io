@@ -2,6 +2,8 @@
 
 비공개 저장소에 `.pages.yml`, `content/blog/{ko,en}/`, `content/projects/{ko,en}/`, `data/`, `media/`를 둔다. 공개 빌드용 경로와 매핑은 구현 단계에서 확정한다.
 
+현재 구현은 private 저장소의 `content/blog`, `content/projects`, `data/profile.json`, `media`를 입력으로 사용한다. 검증된 공개 항목만 `src/generated-content`와 `public/content-media` 생성 캐시로 복사하며 두 경로는 Git에서 제외한다.
+
 ## 블로그
 | 필드 | 타입 | 규칙 |
 |---|---|---|
@@ -17,6 +19,9 @@
 | cover | image reference | 선택 |
 | series | string | 선택, UI는 후속 검토 |
 | draft | boolean | 기본 true, 명시적 false만 공개 |
+| approved | boolean | 기본 false, 명시적 true만 공개 |
+| trusted | boolean | MDX 공개 시 true 필수 |
+| heroAlt | string | 대표 이미지 대체 텍스트 |
 | featured | boolean | 기본 false |
 | body | Markdown/MDX | 필수 |
 

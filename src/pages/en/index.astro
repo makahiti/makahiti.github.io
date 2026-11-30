@@ -1,6 +1,7 @@
 ---
 import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import Header from '../../components/SiteHeader.astro';
 ---
-<html lang="en" data-page="home"><head><BaseHead title="MAKAHITI" description="MAKAHITI technology blog" /></head><body><Header /><main><p>TECH BLOG</p><h1>MAKAHITI</h1><p>English content is being prepared.</p><a href="/en/blog/">Read posts</a></main><Footer /></body></html>
+<html lang="en" data-page="home"><head><BaseHead title="MAKAHITI" description="MAKAHITI technology blog" locale="en" alternates={{ ko: '/', en: '/en/' }} /></head><body>
+	<main class="home"><div class="brand-asset" aria-label="Brand asset area">BRAND ASSET</div><h1>MAKAHITI</h1><nav aria-label="Main sections"><a href="/en/blog/">BLOG</a><a href="/en/portfolio/">PORTFOLIO</a></nav></main>
+</body></html>
+<style>.home{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:var(--space-6);text-align:center}.brand-asset{width:min(18rem,70vw);aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--color-border);color:var(--color-text-secondary)}h1{margin:0;font-family:var(--font-family-wordmark);font-size:var(--font-size-wordmark);letter-spacing:var(--letter-spacing-wide)}nav{display:flex;gap:var(--space-8)}nav a{color:var(--color-text-primary);font-family:var(--font-family-heading)}</style>

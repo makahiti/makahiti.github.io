@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [content-updated]
 
 permissions:
   contents: read
@@ -20,6 +22,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Checkout approved content source
+        uses: actions/checkout@v4
+        with:
+          repository: makahiti/blog-content
+          token: ${{ secrets.CONTENT_REPO_TOKEN }}
+          path: content-source
+          persist-credentials: false
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -27,8 +36,24 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Validate types
+        run: npm run check
+        env:
+          CONTENT_SOURCE: content-source
+          REQUIRE_CONTENT_SOURCE: '1'
+      - name: Run automated tests
+        run: npm test
       - name: Build site
         run: npm run build
+        env:
+          CONTENT_SOURCE: content-source
+          REQUIRE_CONTENT_SOURCE: '1'
+          PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
+          PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+      - name: Audit public artifact
+        run: npm run test:security && node tools/check-links.mjs
+        env:
+          CONTENT_SOURCE: content-source
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

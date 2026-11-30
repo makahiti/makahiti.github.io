@@ -9,3 +9,10 @@
 7. Content: 검증된 프로젝트 자료 및 글 작성, 운영 절차 문서화.
 
 각 단계에서 변경 파일, 테스트 결과, 미해결 이슈를 보고한다. 사용자 승인 없이 기능 범위 또는 확정 디자인을 변경하지 않는다. 현재 로컬 Astro 초기화 및 개발 서버 실행은 이전 대화에서 확인되었으나 빌드/푸시 상태는 재확인 필요.
+
+## 2026-11-30 구현 상태
+
+- Foundation, Blog, Portfolio, Integration, Deployment의 코드 기반 및 자동 검증을 완료했다.
+- private 콘텐츠 저장소, Pages CMS 인증, Actions credential, Giscus 외부 설정은 사용자 작업 대기 상태다.
+- 실제 콘텐츠 작성과 브랜드 디자인·SVG·애니메이션은 범위에서 제외했다.
+- 상세 결과는 `docs/TEST_REPORT.md`, 운영 절차는 `docs/CONTENT_MANAGEMENT.md`와 `docs/DEPLOYMENT.md`를 따른다.
