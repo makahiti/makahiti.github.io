@@ -1,4 +1,6 @@
 ---
+import BrandTrace from './BrandTrace.astro';
+
 interface Props { locale: 'ko' | 'en'; }
 
 const { locale } = Astro.props;
@@ -9,31 +11,146 @@ const prefix = locale === 'en' ? '/en' : '';
 	<div class="brand">
 		<h1 class="sr-only">MAKAHITI</h1>
 		<img src="/brand-concept.png" width="1448" height="1086" alt="" fetchpriority="high" />
+		<div class="brand-trace" aria-hidden="true"><BrandTrace /></div>
 		<nav aria-label={locale === 'en' ? 'Main sections' : '주요 영역'}>
 			<a class="blog" href={`${prefix}/blog/`}><span class="sr-only">BLOG</span></a>
 			<a class="portfolio" href={`${prefix}/portfolio/`}><span class="sr-only">PORTFOLIO</span></a>
 		</nav>
 	</div>
+	<div class="crt-overlay" aria-hidden="true"></div>
+	<div class="noise-overlay" aria-hidden="true"></div>
 </main>
+<script is:inline>
+	(() => {
+		const brand = document.currentScript?.previousElementSibling?.querySelector('.brand');
+		if (!brand || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		try {
+			if (sessionStorage.getItem('makahiti-home-intro')) return;
+			sessionStorage.setItem('makahiti-home-intro', '1');
+		} catch {}
+		brand.dataset.intro = '';
+		brand.addEventListener('focusin', () => brand.removeAttribute('data-intro'), { once: true });
+	})();
+</script>
 
 <style>
+	:global(html[data-page='home']),
+	:global(html[data-page='home'] body) {
+		background: #000;
+		color: #f5f5f5;
+	}
 	.home {
+		position: relative;
+		isolation: isolate;
 		min-height: 100vh;
 		min-height: 100svh;
 		display: grid;
 		place-items: center;
 		padding: var(--space-4);
+		overflow: hidden;
+		background: #000;
 	}
-	.brand { position: relative; width: min(100%, 64rem, 128svh); }
-	img { display: block; width: 100%; height: auto; }
+	.brand {
+		position: relative;
+		z-index: 1;
+		width: min(100%, 64rem, 128svh);
+		filter: drop-shadow(0 0 5px rgb(0 220 235 / 12%));
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.brand[data-intro] img { animation: signal-draw 2.25s linear both; }
+	.brand-trace { display: none; position: absolute; inset: 0; pointer-events: none; }
+	.brand[data-intro] .brand-trace { display: block; animation: trace-fade 2.25s linear both; }
+	.brand[data-intro]::after {
+		position: absolute;
+		z-index: 1;
+		inset-inline: 0;
+		top: 0;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, #00dceb 18%, #f5f5f5 50%, #ff489b 82%, transparent);
+		box-shadow: 0 0 14px rgb(0 220 235 / 55%);
+		content: '';
+		pointer-events: none;
+		animation: scan-draw .36s ease-out both;
+	}
+	.crt-overlay {
+		position: fixed;
+		z-index: 2;
+		inset: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 2%) 50%, transparent 50%),
+			radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 36%) 100%);
+		background-size: 100% 4px, 100% 100%;
+		opacity: .34;
+	}
+	.noise-overlay {
+		position: fixed;
+		z-index: 2;
+		inset: -4px;
+		pointer-events: none;
+		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+		background-size: 180px 180px;
+		opacity: .12;
+		mix-blend-mode: screen;
+		animation: noise-jitter 260ms steps(2, end) infinite;
+	}
 	nav a {
 		position: absolute;
-		top: 88.4%;
+		z-index: 3;
+		top: 88.35%;
 		min-width: 44px;
 		min-height: 44px;
 		height: 7%;
 		transform: translate(-50%, -50%);
 	}
-	.blog { left: 38.5%; width: 13%; }
-	.portfolio { left: 57.7%; width: 21%; }
+	.blog { left: 37.5%; width: 10%; }
+	.portfolio { left: 58%; width: 21%; }
+	/* The labels are part of the artwork. Modulate the pixels under each link. */
+	nav a::before {
+		content: '';
+		position: absolute;
+		inset: 18% 0;
+		pointer-events: none;
+		backdrop-filter: brightness(1);
+		animation: label-signal 5.4s step-end 2s infinite;
+	}
+	.portfolio::before { animation-delay: 3.2s; }
+	nav a:is(:hover, :focus-visible)::before { animation: none; backdrop-filter: brightness(1.35); }
+	nav a:focus-visible {
+		outline: 2px solid #f5f5f5;
+		outline-offset: 4px;
+	}
+	@keyframes signal-draw {
+		0% { clip-path: inset(0 0 100% 0); opacity: .16; }
+		16%, 81% { clip-path: inset(0); opacity: .16; }
+		100% { clip-path: inset(0); opacity: 1; }
+	}
+	@keyframes trace-fade { 0%, 81% { opacity: 1; } 100% { opacity: 0; } }
+	@keyframes scan-draw {
+		0% { top: 0; opacity: .9; }
+		96% { opacity: .75; }
+		100% { top: 100%; opacity: 0; }
+	}
+	@keyframes noise-jitter {
+		0% { background-position: 0 0; }
+		25% { background-position: -13px 8px; }
+		50% { background-position: 7px -11px; }
+		75% { background-position: 15px 12px; }
+		100% { background-position: -6px -4px; }
+	}
+	@keyframes label-signal {
+		0%, 87%, 91%, 100% { backdrop-filter: brightness(1); }
+		85% { backdrop-filter: brightness(.58); }
+		89% { backdrop-filter: brightness(1.4); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.brand[data-intro] img { animation: none; }
+		.brand[data-intro] .brand-trace, .brand[data-intro]::after { display: none; }
+		.noise-overlay { animation: none; }
+		nav a::before { animation: none; }
+	}
 </style>

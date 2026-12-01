@@ -14,3 +14,25 @@
 	text-transform: uppercase;
 	overflow-wrap: anywhere;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+	.blog-header ~ main.container-list > h1,
+	.signal-heading {
+		animation: heading-tune-in 320ms ease-out, heading-signal 9s step-end 1.2s infinite;
+	}
+	.signal-heading { animation-delay: 0s, 2.8s; }
+	.nav-signal {
+		--signal-shadow: 1px 0 rgb(0 220 235 / 55%), -1px 0 rgb(255 72 155 / 50%);
+		animation: heading-signal 9s step-end var(--signal-delay, .8s) infinite;
+	}
+}
+
+@keyframes heading-tune-in {
+	from { opacity: .65; clip-path: inset(0 0 30% 0); }
+	to { opacity: 1; clip-path: inset(0); }
+}
+
+@keyframes heading-signal {
+	0%, 36%, 39%, 75%, 100% { text-shadow: none; }
+	35%, 38%, 74% { text-shadow: var(--signal-shadow, 1.5px 0 rgb(0 220 235 / 60%), -1.5px 0 rgb(255 72 155 / 55%)); }
+}

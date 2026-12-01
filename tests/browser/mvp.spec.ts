@@ -54,24 +54,30 @@ test('content images render in blog and portfolio surfaces', async ({ page }) =>
 	await expect(page.locator('.project-hero')).toHaveAttribute('src', '/content-media/fixture-image.svg');
 });
 
-test('search overlay supports keyboard open, escape and focus restore', async ({ page }) => {
+test('header search supports keyboard open, escape and focus restore', async ({ page }) => {
 	await page.goto('/blog/');
-	const trigger = page.getByRole('button', { name: /Search/ });
+	const search = page.getByRole('search', { name: '검색' });
+	const trigger = search.getByRole('button', { name: '검색' });
 	await trigger.focus();
 	await page.keyboard.press('Control+K');
-	await expect(page.locator('#search-overlay')).toHaveAttribute('open', '');
-	const input = page.locator('#search-overlay pagefind-searchbox input');
-	await expect(input).toBeVisible();
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+	const input = search.locator('pagefind-input input');
+	await expect(input).toBeFocused();
 	await input.fill('한국어');
-	await expect(page.locator('#search-overlay pagefind-searchbox a').filter({ hasText: '한국어 테스트 글' })).toBeVisible();
+	await expect(search.locator('pagefind-summary')).toContainText('12건');
+	await search.locator('.search-results').evaluate((panel) => { panel.scrollTop = panel.scrollHeight; });
+	await expect(search.getByRole('link', { name: '한국어 테스트 글', exact: true })).toBeVisible();
+	await search.getByRole('button', { name: '비우기' }).click();
+	await expect(input).toHaveValue('');
+	await expect(search.locator('.search-results')).toBeHidden();
 	await page.keyboard.press('Escape');
-	await expect(page.locator('#search-overlay')).not.toHaveAttribute('open', '');
+	await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 	await expect(trigger).toBeFocused();
 });
 
 test('theme persists and English routes remain isolated', async ({ page }) => {
 	await page.goto('/blog/');
-	await page.getByRole('button', { name: 'Toggle color theme' }).click();
+	await page.getByRole('button', { name: /^(Dark|Light)$/ }).click();
 	const theme = await page.locator('html').getAttribute('data-theme');
 	await page.goto('/portfolio/');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', theme ?? 'dark');

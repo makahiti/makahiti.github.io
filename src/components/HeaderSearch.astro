@@ -1,0 +1,228 @@
+---
+import { blogPath, getPublishedPosts, getPublishedProjects, projectPath } from '../utils/content';
+
+interface Props { locale: 'ko' | 'en'; standalone?: boolean; }
+const { locale, standalone = false } = Astro.props;
+const isEnglish = locale === 'en';
+const label = isEnglish ? 'Search' : '검색';
+const fallback = isEnglish ? '/en/search/' : '/search/';
+const placeholder = isEnglish ? 'Search posts and projects' : '글과 프로젝트 검색';
+
+const devEntries = import.meta.env.DEV ? await Promise.all([
+	getPublishedPosts(locale).then(posts => posts.map(({ data, body }) => ({
+		url: blogPath(locale, data.slug), title: data.title, description: data.description,
+		text: [data.category, ...data.tags, body].join(' '),
+	}))),
+	getPublishedProjects(locale).then(projects => projects.map(({ data, body }) => ({
+		url: projectPath(locale, data.slug), title: data.title, description: data.description,
+		text: [data.role, ...data.techStack, body].join(' '),
+	}))),
+]) : null;
+---
+
+<div class="header-search" role="search" aria-label={label} data-pagefind-ignore data-standalone={standalone || undefined} data-dev-entries={devEntries ? JSON.stringify(devEntries.flat()) : undefined}>
+	<div class="search-bar">
+		{!standalone && <a class="search-toggle" href={fallback} aria-label={label} aria-keyshortcuts="Control+K Meta+K">
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+				<circle cx="10.5" cy="10.5" r="6.25" /><path d="m15 15 4.5 4.5" />
+			</svg>
+		</a>}
+		<div id={standalone ? undefined : 'header-search-field'} class="search-field" inert={!standalone}>
+			{devEntries ? <input class="dev-search-input" type="search" aria-label={label} placeholder={placeholder} autocomplete="off" /> : (
+				<>
+					<pagefind-config instance="header" bundle-path="/pagefind/" lang={locale}></pagefind-config>
+					<pagefind-input instance="header" placeholder={placeholder}></pagefind-input>
+				</>
+			)}
+		</div>
+		<p class="search-error" role="status" hidden>
+			{isEnglish ? 'The search index is unavailable.' : '검색 인덱스를 불러올 수 없습니다.'}
+		</p>
+		<div class="search-results">
+			{devEntries ? (
+				<>
+					<p data-dev-summary role="status" data-empty={isEnglish ? 'No results' : '검색 결과 없음'}></p>
+					<ul data-dev-results></ul>
+				</>
+			) : (
+				<>
+					<pagefind-summary instance="header"></pagefind-summary>
+					<pagefind-results instance="header"></pagefind-results>
+				</>
+			)}
+		</div>
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		const search = document.currentScript?.previousElementSibling;
+		const toggle = search?.querySelector('.search-toggle');
+		const field = search?.querySelector('.search-field');
+		const error = search?.querySelector('.search-error');
+		if (!search || !field || !error) return;
+
+		const devInput = field.querySelector('.dev-search-input');
+		if (devInput) {
+			const results = search.querySelector('[data-dev-results]');
+			const summary = search.querySelector('[data-dev-summary]');
+			const normalize = (value) => value.normalize('NFKC').toLowerCase();
+			const entries = JSON.parse(search.dataset.devEntries).map((entry) => ({
+				...entry,
+				keywords: normalize([entry.title, entry.description, entry.text].join(' ')),
+			}));
+			devInput.addEventListener('input', () => {
+				const query = normalize(devInput.value).trim();
+				const terms = query.split(/\s+/);
+				const matches = query ? entries.filter(entry => terms.every(term => entry.keywords.includes(term))) : [];
+				const rows = matches.map((entry) => {
+					const row = document.createElement('li');
+					const link = document.createElement('a');
+					const description = document.createElement('p');
+					link.href = entry.url;
+					link.textContent = entry.title;
+					description.textContent = entry.description;
+					row.append(link, description);
+					return row;
+				});
+				results.replaceChildren(...rows);
+				summary.textContent = query && !matches.length ? summary.dataset.empty : '';
+			});
+		}
+
+		if (!toggle) return;
+
+		let isOpen = false;
+		let assets;
+		const load = () => {
+			if (!document.querySelector('link[href="/pagefind/pagefind-component-ui.css"]')) {
+				const stylesheet = document.createElement('link');
+				stylesheet.rel = 'stylesheet';
+				stylesheet.href = '/pagefind/pagefind-component-ui.css';
+				document.head.append(stylesheet);
+			}
+			return assets ??= import('/pagefind/pagefind-component-ui.js');
+		};
+		toggle.setAttribute('role', 'button');
+		toggle.setAttribute('aria-controls', field.id);
+		toggle.setAttribute('aria-expanded', 'false');
+
+		const setOpen = (open) => {
+			isOpen = open;
+			search.toggleAttribute('data-expanded', open);
+			toggle.setAttribute('aria-expanded', String(open));
+			field.inert = !open;
+			error.hidden = true;
+		};
+		const show = async () => {
+			if (isOpen) return;
+			setOpen(true);
+			try {
+				if (!devInput) await load();
+				if (isOpen) field.querySelector('input')?.focus();
+			} catch {
+				if (isOpen) error.hidden = false;
+			}
+		};
+		const close = (restoreFocus = false) => {
+			if (restoreFocus) toggle.focus();
+			setOpen(false);
+		};
+
+		toggle.addEventListener('click', (event) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			if (isOpen) close(true);
+			else void show();
+		});
+		toggle.addEventListener('keydown', (event) => {
+			if (event.key === ' ') {
+				event.preventDefault();
+				toggle.click();
+			}
+		});
+		search.addEventListener('focusout', (event) => {
+			if (isOpen && event.relatedTarget && !search.contains(event.relatedTarget)) close();
+		});
+		document.addEventListener('click', (event) => {
+			if (isOpen && !search.contains(event.target)) close();
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.isComposing) return;
+			if (isOpen && event.key === 'Escape') {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				close(search.contains(document.activeElement));
+			} else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				if (isOpen) field.querySelector('input')?.focus();
+				else {
+					toggle.focus();
+					void show();
+				}
+			}
+		}, true);
+	})();
+</script>
+
+<style>
+	.header-search {
+		position: relative;
+		z-index: 2;
+		flex: 0 0 auto;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-inline-start: var(--space-1);
+		--pf-background: var(--color-background);
+		--pf-text: var(--color-text-primary);
+		transition: width 240ms ease-in-out;
+	}
+	.header-search[data-expanded] { width: clamp(9rem, 42vw, 20rem); }
+	.search-bar {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+	.search-toggle {
+		display: grid;
+		flex: 0 0 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		color: var(--color-text-primary);
+	}
+	.search-toggle:hover, [data-expanded] .search-toggle { color: var(--color-accent); }
+	.search-field {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		padding: 3px 0;
+		opacity: 0;
+		transition: opacity 160ms ease;
+	}
+	[data-expanded] .search-field { opacity: 1; }
+	pagefind-input { display: block; min-width: 0; }
+	.dev-search-input { width: 100%; height: 2.25rem; padding-inline: var(--space-2); }
+	.search-results,
+	.search-error {
+		position: absolute;
+		inset: calc(100% + 4px) 0 auto auto;
+		width: min(23rem, calc(100vw - 2 * var(--page-gutter)));
+		max-height: min(28rem, 55vh);
+		overflow: auto;
+		padding: var(--space-3);
+		border: 1px solid var(--color-border);
+		background: var(--color-background);
+	}
+	.search-results { display: none; }
+	[data-expanded] .search-bar:has(.search-field :global(input:not(:placeholder-shown))) .search-results { display: block; }
+	.search-error { margin: 0; }
+	[data-dev-summary]:empty, [data-dev-results]:empty { display: none; }
+	[data-dev-results] { list-style: none; margin: 0; padding: 0; }
+	[data-dev-results] :global(p) { margin: 0; color: var(--color-text-secondary); }
+	[data-standalone] { width: 100%; height: auto; margin: 0; }
+	[data-standalone] .search-bar { display: block; }
+	[data-standalone] .search-field { opacity: 1; }
+	[data-standalone] .search-results { position: static; width: 100%; max-height: none; margin-top: var(--space-3); }
+	[data-standalone] .search-bar:has(.search-field :global(input:not(:placeholder-shown))) .search-results { display: block; }
+</style>
