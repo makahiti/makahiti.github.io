@@ -1,7 +1,7 @@
 ---
 import { SITE_TITLE } from '../config/site';
 import HeaderLink from './HeaderLink.astro';
-import SearchOverlay from './SearchOverlay.astro';
+import HeaderSearch from './HeaderSearch.astro';
 interface Props { languageHref?: string; translationMissing?: boolean; }
 const { languageHref: explicitLanguageHref, translationMissing = false } = Astro.props;
 const isHome = Astro.url.pathname === '/';
@@ -17,18 +17,20 @@ const languageHref = explicitLanguageHref ?? fallbackLanguageHref;
 
 <header class:list={{ 'blog-header': section === 'blog' }}>
 	<nav aria-label="Primary navigation">
-		<a class="wordmark" href={`${prefix}/`}>{SITE_TITLE}</a>
-		<div class="internal-links">
-			<HeaderLink href={`${prefix}/`}>{isEnglish ? 'Home' : <Fragment>&#54856;</Fragment>}</HeaderLink>
-			<HeaderLink href={`${prefix}/blog/`}>{isEnglish ? 'Blog' : <Fragment>&#48660;&#47196;&#44536;</Fragment>}</HeaderLink>
-			<HeaderLink href={`${prefix}/portfolio/`}>Portfolio</HeaderLink>
-			<button class="search-open" type="button" aria-haspopup="dialog" aria-controls="search-overlay">Search <kbd>⌘K</kbd></button>
-			<a href={languageHref} hreflang={isEnglish ? 'ko' : 'en'} title={translationMissing ? (isEnglish ? 'No Korean translation; opening section' : '번역이 없어 영어 섹션으로 이동') : undefined}>{isEnglish ? 'KO' : 'EN'}</a>
+		<a class="wordmark nav-signal" href={`${prefix}/`}>{SITE_TITLE}</a>
+		<div class="nav-actions">
+			<div class="nav-scroll">
+				<div class="internal-links">
+					<HeaderLink class="nav-signal" href={`${prefix}/blog/`}>{isEnglish ? 'Blog' : <Fragment>&#48660;&#47196;&#44536;</Fragment>}</HeaderLink>
+					<HeaderLink class="nav-signal" href={`${prefix}/portfolio/`}>Portfolio</HeaderLink>
+					<a href={languageHref} hreflang={isEnglish ? 'ko' : 'en'} title={translationMissing ? (isEnglish ? 'No Korean translation; opening section' : '번역이 없어 영어 섹션으로 이동') : undefined}>{isEnglish ? 'KO' : 'EN'}</a>
+					{!isHome && <button class="theme-toggle" type="button"><span class="theme-dark">Dark</span><span class="theme-light">Light</span></button>}
+				</div>
+			</div>
+			<HeaderSearch locale={isEnglish ? 'en' : 'ko'} />
 		</div>
-		{!isHome && <button class="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>}
 	</nav>
 </header>
-<SearchOverlay locale={isEnglish ? 'en' : 'ko'} />
 <script>
 	const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
 	button?.addEventListener('click', () => {
@@ -49,18 +51,28 @@ const languageHref = explicitLanguageHref ?? fallbackLanguageHref;
 		background: linear-gradient(105deg, var(--color-brand-infra) 20%, var(--color-brand-ai) 20% 40%, var(--color-brand-dev) 40% 60%, var(--color-brand-cs) 60% 80%, var(--color-brand-free) 80%);
 	}
 	nav { display: flex; align-items: center; width: min(100% - (2 * var(--page-gutter)), var(--width-site)); min-height: 4rem; margin-inline: auto; }
-	nav a { padding: var(--space-4) var(--space-3); color: var(--color-text-primary); text-decoration: none; }
+	nav a, .theme-toggle { padding: var(--space-4) var(--space-3); color: var(--color-text-primary); text-decoration: none; }
 	.wordmark { padding-inline-start: 0; font-family: var(--font-family-wordmark); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-wide); }
-	.internal-links { display: flex; margin-inline-start: auto; }
-	.internal-links button { border: 0; background: transparent; color: var(--color-text-primary); }
-	kbd { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
+	.nav-actions { display: flex; align-items: center; min-width: 0; margin-inline-start: auto; }
+	.internal-links { display: flex; align-items: center; width: max-content; }
 	.internal-links :global(a.active) { color: var(--color-accent); }
-	.theme-toggle { margin-inline-start: var(--space-3); }
-	@media (max-width: 30rem) {
+	.theme-toggle { border: 0; background: transparent; }
+	.theme-toggle:hover { color: var(--color-accent); }
+	.theme-dark, :global(html[data-theme='light']) .theme-light { display: none; }
+	:global(html[data-theme='light']) .theme-dark { display: inline; }
+	.internal-links :global(.nav-signal:first-child) { --signal-delay: 1.6s; }
+	.internal-links :global(.nav-signal:nth-child(2)) { --signal-delay: 2.4s; }
+	@media (max-width: 52rem) {
 		nav { flex-wrap: wrap; }
-		.internal-links { order: 3; width: 100%; overflow-x: auto; }
-		.internal-links a:first-child { display: none; }
-		nav a { padding: var(--space-2); white-space: nowrap; }
-		.theme-toggle { margin-inline-start: var(--space-1); padding-inline: var(--space-2); }
+		.nav-actions { width: 100%; padding-block-end: var(--space-1); }
+		.nav-scroll {
+			flex: 1;
+			min-width: 0;
+			overflow-x: auto;
+			direction: rtl;
+			padding: 4px;
+		}
+		.internal-links { direction: ltr; }
+		nav a, .theme-toggle { padding: var(--space-2); white-space: nowrap; }
 	}
 </style>
