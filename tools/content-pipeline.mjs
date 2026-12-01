@@ -1,17 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { markdownToHast, mdxToHast } from 'satteri';
 import { parse } from 'yaml';
 
 const categories = new Set(['infra', 'ai', 'dev', 'cs', 'free']);
 const languages = new Set(['ko', 'en']);
 const extensions = new Set(['.md', '.mdx']);
 
-export function parseFrontmatter(text, file) {
+function parseEntry(text, file) {
 	const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
 	if (!match) throw new Error(`${file}: YAML frontmatter is required`);
 	const data = parse(match[1]);
 	if (!data || typeof data !== 'object') throw new Error(`${file}: invalid frontmatter`);
-	return data;
+	return { data, body: text.slice(match[0].length) };
+}
+
+export function parseFrontmatter(text, file) {
+	return parseEntry(text, file).data;
 }
 
 function requiredString(data, key, file) {
@@ -21,10 +26,45 @@ function requiredString(data, key, file) {
 function assertSafeRelative(value, file, field) {
 	if (typeof value !== 'string') return;
 	const normalized = value.replaceAll('\\', '/');
-	if (path.isAbsolute(value) || normalized.includes('../') || normalized.startsWith('/') || /^[a-z]+:/i.test(normalized)) {
+	if (path.isAbsolute(value) || /[:?#\x00-\x1f]/.test(normalized) || normalized.split('/').some((part) => !part || /[. ]$/.test(part))) {
 		throw new Error(`${file}: unsafe ${field} path`);
 	}
 	if (!normalized.startsWith('media/')) throw new Error(`${file}: ${field} must be under media/`);
+}
+
+function collectBodyImages(body, file, media) {
+	const parseBody = path.extname(file) === '.mdx' ? mdxToHast : markdownToHast;
+	const publicPrefix = '/content-media/';
+	function visit(node) {
+		const src = node.type === 'element' && node.tagName === 'img'
+			? node.properties.src
+			: (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === 'img'
+				? node.attributes.find((attr) => attr.type === 'mdxJsxAttribute' && attr.name === 'src')?.value
+				: undefined;
+		if (typeof src === 'string' && src.startsWith(publicPrefix)) {
+			let segments;
+			try { segments = src.slice(publicPrefix.length).split(/[?#]/, 1)[0].split('/').map(decodeURIComponent); }
+			catch { throw new Error(`${file}: unsafe body image path`); }
+			if (segments.some((part) => /[/\\%]/.test(part))) throw new Error(`${file}: unsafe body image path`);
+			const reference = `media/${segments.join('/')}`;
+			assertSafeRelative(reference, file, 'body image');
+			media.add(reference);
+		}
+		for (const child of node.children ?? []) visit(child);
+	}
+	visit(parseBody(body, { features: { rawHtml: true } }));
+}
+
+function sourceStat(source, relative) {
+	let current = source;
+	let stat;
+	for (const part of relative.split('/')) {
+		current = path.join(current, part);
+		stat = fs.lstatSync(current, { throwIfNoEntry: false });
+		if (!stat) return undefined;
+		if (stat.isSymbolicLink()) throw new Error(`unsafe source symlink: ${relative}`);
+	}
+	return stat;
 }
 
 function assertHttps(value, file, field) {
@@ -55,10 +95,10 @@ export function validateEntry(file, data, kind) {
 }
 
 function walk(directory) {
-	if (!fs.existsSync(directory)) return [];
 	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
 		const full = path.join(directory, entry.name);
-		return entry.isDirectory() ? walk(full) : [full];
+		if (entry.isSymbolicLink()) throw new Error(`unsafe content symlink: ${full}`);
+		return entry.isDirectory() ? walk(full) : entry.isFile() ? [full] : [];
 	});
 }
 
@@ -75,20 +115,25 @@ export function prepareContent({ source, destination, requireSource = false }) {
 	const slugs = new Set();
 	const media = new Set();
 	for (const kind of ['blog', 'projects']) {
+		if (!sourceStat(source, `content/${kind}`)?.isDirectory()) continue;
 		const root = path.join(source, 'content', kind);
 		for (const file of walk(root).filter((item) => extensions.has(path.extname(item)))) {
-			const data = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
+			const { data, body } = parseEntry(fs.readFileSync(file, 'utf8'), file);
 			if (!validateEntry(file, data, kind === 'projects' ? 'project' : 'blog').publish) continue;
 			const key = `${kind}:${data.lang}:${data.slug}`;
 			if (slugs.has(key)) throw new Error(`${file}: duplicate slug ${data.lang}/${data.slug}`);
 			slugs.add(key);
-			for (const reference of [data.heroImage, data.cover].filter((value) => typeof value === 'string')) media.add(reference.replaceAll('\\', '/'));
+			for (const reference of [data.heroImage, data.cover].filter((value) => typeof value === 'string')) {
+				assertSafeRelative(reference, file, 'image');
+				media.add(reference.replaceAll('\\', '/'));
+			}
+			collectBodyImages(body, file, media);
 			pending.push({ kind, file, relative: path.relative(root, file) });
 		}
 	}
 	const profile = path.join(source, 'data', 'profile.json');
 	let profileData;
-	if (fs.existsSync(profile)) {
+	if (sourceStat(source, 'data/profile.json')?.isFile()) {
 		profileData = JSON.parse(fs.readFileSync(profile, 'utf8'));
 		if (profileData.approved !== true) throw new Error('profile.json: approved must be true');
 		for (const locale of ['ko', 'en']) {
@@ -103,9 +148,7 @@ export function prepareContent({ source, destination, requireSource = false }) {
 
 	const sourceMedia = path.resolve(source, 'media');
 	for (const reference of media) {
-		const clean = reference.replace(/^media\//, '');
-		const absolute = path.resolve(sourceMedia, clean);
-		if (!absolute.startsWith(`${sourceMedia}${path.sep}`) || !fs.existsSync(absolute)) throw new Error(`missing or unsafe media: ${reference}`);
+		if (!sourceStat(source, reference)?.isFile()) throw new Error(`missing or unsafe media: ${reference}`);
 	}
 
 	const staging = `${destination}.staging-${process.pid}-${Date.now()}`;
