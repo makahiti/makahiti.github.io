@@ -1,17 +1,86 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+
 interface Props { project: CollectionEntry<'projects'>; }
-const { project } = Astro.props; const { data } = project; const isEnglish = data.lang === 'en';
+
+const { project } = Astro.props;
+const { data } = project;
+const isEnglish = data.lang === 'en';
+const dateLocale = isEnglish ? 'en-US' : 'ko-KR';
+const period = `${data.startDate.toLocaleDateString(dateLocale)} – ${data.endDate?.toLocaleDateString(dateLocale) ?? (isEnglish ? 'Present' : '진행 중')}`;
+const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '')}`;
 ---
-{data.cover && <img class="project-hero" width="960" height="540" src={`/content-media/${data.cover.replace(/^media\//, '')}`} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} />}
-<p>{data.description}</p><dl><dt>{isEnglish?'Type':'구분'}</dt><dd>{data.type}</dd><dt>{isEnglish?'Period':'기간'}</dt><dd>{data.startDate.toLocaleDateString()} – {data.endDate?.toLocaleDateString() ?? (isEnglish?'Present':'진행 중')}</dd><dt>{isEnglish?'Status':'상태'}</dt><dd>{data.status}</dd><dt>{isEnglish?'Role':'담당 역할'}</dt><dd>{data.role}</dd><dt>{isEnglish?'Technology':'기술 스택'}</dt><dd>{data.techStack.join(', ')}</dd></dl>
-{data.github || data.demo ? <p>{data.github && <a href={data.github}>GitHub</a>} {data.demo && <a href={data.demo}>{isEnglish?'Live demo':'시연'}</a>}</p> : null}
-{data.architecture && <section><h2>{isEnglish?'System architecture':'시스템 아키텍처'}</h2><p>{data.architecture}</p></section>}
-{data.technicalChallenges.length > 0 && <section><h2>{isEnglish?'Technical challenges':'기술적 문제'}</h2><ul>{data.technicalChallenges.map((item)=><li>{item}</li>)}</ul></section>}
-{data.solutions.length > 0 && <section><h2>{isEnglish?'Solutions':'해결 과정'}</h2><ul>{data.solutions.map((item)=><li>{item}</li>)}</ul></section>}
-{data.achievements.length > 0 && <section><h2>{isEnglish?'Verified outcomes':'검증된 기술적 성과'}</h2><ul>{data.achievements.map((item)=><li>{item}</li>)}</ul></section>}
-{data.retrospective && <section><h2>{isEnglish?'Retrospective':'회고'}</h2><p>{data.retrospective}</p></section>}
-{data.relatedPosts.length > 0 && <section><h2>{isEnglish?'Related posts':'관련 기술 글'}</h2><ul>{data.relatedPosts.map((href)=><li><a href={href}>{href}</a></li>)}</ul></section>}
+
+<article class="project-detail">
+	{data.cover && <figure class="project-hero-frame"><img class="project-hero" width="960" height="540" src={mediaPath(data.cover)} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} /></figure>}
+
+	<header class="project-header">
+		<div class="brand-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+		<h1>{data.title}</h1>
+		<p class="project-summary">{data.description}</p>
+	</header>
+
+	<div class="project-overview">
+		<dl class="project-facts">
+			<div><dt>{isEnglish ? 'Role' : '역할'}</dt><dd>{data.role}</dd></div>
+			{period && <div><dt>{isEnglish ? 'Period' : '기간'}</dt><dd>{period}</dd></div>}
+			<div><dt>{isEnglish ? 'Project' : '프로젝트'}</dt><dd>{data.type} · {data.status}</dd></div>
+		</dl>
+		<section class="project-stack" aria-labelledby="project-stack-title">
+			<h2 id="project-stack-title">{isEnglish ? 'Technology' : '기술 스택'}</h2>
+			<ul>{data.techStack.map((technology) => <li>{technology}</li>)}</ul>
+		</section>
+	</div>
+
+	{(data.github || data.demo) && <nav class="project-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
+		{data.github && <a href={data.github}>GitHub <span aria-hidden="true">↗</span></a>}
+		{data.demo && <a href={data.demo}>{isEnglish ? 'Live demo' : '데모'} <span aria-hidden="true">↗</span></a>}
+	</nav>}
+
+	<div class="project-body"><slot /></div>
+
+	{data.architecture && <section class="detail-section"><h2>{isEnglish ? 'Architecture' : '아키텍처'}</h2><p>{data.architecture}</p></section>}
+	{data.technicalChallenges?.length ? <section class="detail-section"><h2>{isEnglish ? 'Technical challenges' : '기술적 도전'}</h2><ul>{data.technicalChallenges.map((item) => <li>{item}</li>)}</ul></section> : null}
+	{data.solutions?.length ? <section class="detail-section"><h2>{isEnglish ? 'Solutions' : '해결 방법'}</h2><ul>{data.solutions.map((item) => <li>{item}</li>)}</ul></section> : null}
+	{data.achievements?.length ? <section class="detail-section"><h2>{isEnglish ? 'Achievements' : '성과'}</h2><ul>{data.achievements.map((item) => <li>{item}</li>)}</ul></section> : null}
+	{data.retrospective && <section class="detail-section"><h2>{isEnglish ? 'Retrospective' : '회고'}</h2><p>{data.retrospective}</p></section>}
+	{data.relatedPosts?.length ? <section class="detail-section"><h2>{isEnglish ? 'Related posts' : '관련 글'}</h2><ul>{data.relatedPosts.map((post) => <li><a href={post}>{post}</a></li>)}</ul></section> : null}
+</article>
+
 <style>
-	.project-hero { width: 100%; margin-bottom: var(--space-8); aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.project-detail { min-width: 0; }
+	.project-hero-frame { margin: 0 0 var(--space-10); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.project-hero { width: 100%; height: 100%; object-fit: cover; }
+	.project-header { max-width: 43rem; margin-bottom: var(--space-10); }
+	.brand-stripe { display: grid; grid-template-columns: repeat(5, 1fr); width: 5rem; height: 3px; margin-bottom: var(--space-6); }
+	.brand-stripe span:nth-child(1) { background: var(--color-brand-infra); }
+	.brand-stripe span:nth-child(2) { background: var(--color-brand-ai); }
+	.brand-stripe span:nth-child(3) { background: var(--color-brand-dev); }
+	.brand-stripe span:nth-child(4) { background: var(--color-brand-cs); }
+	.brand-stripe span:nth-child(5) { background: var(--color-brand-free); }
+	.project-header h1 { margin-bottom: var(--space-4); font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -0.035em; }
+	.project-summary { margin: 0; color: var(--color-text-secondary); font-size: clamp(1.0625rem, 2vw, 1.25rem); line-height: 1.7; }
+	.project-overview { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(14rem, .8fr); gap: var(--space-10); margin-bottom: var(--space-8); padding-block: var(--space-8); border-block: 1px solid var(--color-border); }
+	.project-facts { display: grid; gap: var(--space-5); margin: 0; }
+	.project-facts div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-4); }
+	dt, .project-stack h2 { color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); font-weight: var(--font-weight-medium); letter-spacing: .04em; text-transform: uppercase; }
+	dd { margin: 0; }
+	.project-stack h2 { margin-bottom: var(--space-3); }
+	.project-stack ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }
+	.project-stack li { margin: 0; font-family: var(--font-family-code); font-size: var(--font-size-menu); }
+	.project-links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin-bottom: var(--space-12); }
+	.project-links a { color: var(--color-text-primary); font-family: var(--font-family-heading); font-weight: var(--font-weight-semibold); text-underline-offset: .25em; }
+	.project-links a:hover { color: var(--color-accent); }
+	.project-links span { color: var(--color-accent); }
+	.project-body, .detail-section { max-width: var(--width-prose); }
+	.project-body { line-height: var(--line-height-body); }
+	.detail-section { margin-top: var(--space-12); }
+	.detail-section h2 { margin-bottom: var(--space-5); }
+	.detail-section p, .detail-section li { line-height: var(--line-height-body); }
+	.detail-section a { overflow-wrap: anywhere; }
+	@media (max-width: 40rem) {
+		.project-hero-frame { margin-bottom: var(--space-8); }
+		.project-overview { grid-template-columns: 1fr; gap: var(--space-6); }
+		.project-facts div { grid-template-columns: 4.5rem minmax(0, 1fr); }
+	}
 </style>
