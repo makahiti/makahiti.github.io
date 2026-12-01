@@ -32,16 +32,16 @@ const projectHref = (slug: string) => `${prefix}/portfolio/projects/${slug}/`;
 		</li>)}</ul> : <p>{empty}</p>}
 	</section>
 
-	<section id="projects" class="portfolio-section">
+	{remaining.length ? <section id="projects" class="portfolio-section">
 		<header class="section-heading"><h2>{isEnglish ? 'More projects' : '기타 프로젝트'}</h2></header>
-		{remaining.length ? <ul class="project-list">{remaining.map((project) => <li><a class="project-list-link" href={projectHref(project.data.slug)}><span class="project-list-title">{project.data.title}</span><span class="project-list-description">{project.data.description}</span><span class="project-list-meta">{project.data.role} · {project.data.techStack.join(', ')}</span><span class="project-list-arrow" aria-hidden="true">↗</span></a></li>)}</ul> : <p>{empty}</p>}
-	</section>
+		<ul class="project-list">{remaining.map((project) => <li><a class="project-list-link" href={projectHref(project.data.slug)}><span class="project-list-title">{project.data.title}</span><span class="project-list-description">{project.data.description}</span><span class="project-list-meta">{project.data.role} · {project.data.techStack.join(', ')}</span><span class="project-list-arrow" aria-hidden="true">↗</span></a></li>)}</ul>
+	</section> : null}
 
 	<section id="skills" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2></header>{technologies.length ? <ul class="technology-list">{technologies.map((skill) => <li>{skill}</li>)}</ul> : <p>{empty}</p>}</section>
-	<div class="profile-details">
-		<section id="education" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Education' : '교육'}</h2></header>{profile.education?.length ? <ul class="plain-list">{profile.education.map((item) => <li><span>{item.name}</span>{item.period && <time>{item.period}</time>}</li>)}</ul> : <p>{empty}</p>}</section>
-		<section id="certifications" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2></header>{profile.certifications?.length ? <ul class="plain-list">{profile.certifications.map((item) => <li><span>{item.name}</span>{item.date && <time>{item.date}</time>}</li>)}</ul> : <p>{empty}</p>}</section>
-	</div>
+	{(profile.education?.length || profile.certifications?.length) ? <div class="profile-details">
+		{profile.education?.length ? <section id="education" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Education' : '교육'}</h2></header><ul class="plain-list">{profile.education.map((item) => <li><span>{item.name}</span>{item.period && <time>{item.period}</time>}</li>)}</ul></section> : null}
+		{profile.certifications?.length ? <section id="certifications" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2></header><ul class="plain-list">{profile.certifications.map((item) => <li><span>{item.name}</span>{item.date && <time>{item.date}</time>}</li>)}</ul></section> : null}
+	</div> : null}
 </div>
 
 <style>
