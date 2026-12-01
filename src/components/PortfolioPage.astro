@@ -7,7 +7,7 @@ interface Props { locale: 'ko' | 'en'; projects: CollectionEntry<'projects'>[]; 
 const { locale, projects, profile } = Astro.props;
 const isEnglish = locale === 'en';
 const prefix = isEnglish ? '/en' : '';
-const featured = projects.filter((project) => project.data.featured);
+const featured = projects.filter((project) => project.data.featured).sort((a, b) => (a.data.featuredOrder ?? 999) - (b.data.featuredOrder ?? 999));
 const remaining = projects.filter((project) => !project.data.featured);
 const technologies = [...new Set([...projects.flatMap((project) => project.data.techStack), ...(profile.skills ?? [])])].sort();
 const name = profile.name?.trim();

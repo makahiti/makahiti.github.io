@@ -9,16 +9,29 @@ const isEnglish = data.lang === 'en';
 const dateLocale = isEnglish ? 'en-US' : 'ko-KR';
 const period = `${data.startDate.toLocaleDateString(dateLocale)} – ${data.endDate?.toLocaleDateString(dateLocale) ?? (isEnglish ? 'Present' : '진행 중')}`;
 const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '')}`;
+const featuredCase = data.caseStudies.find((item) => item.featured);
+const otherCases = data.caseStudies.filter((item) => item !== featuredCase);
 ---
 
 <article class="project-detail">
-	{data.cover && <figure class="project-hero-frame"><img class="project-hero" width="960" height="540" src={mediaPath(data.cover)} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} /></figure>}
-
 	<header class="project-header">
 		<div class="brand-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 		<h1>{data.title}</h1>
 		<p class="project-summary">{data.description}</p>
 	</header>
+
+	{featuredCase && <section class="featured-case" aria-labelledby="featured-case-title">
+		<h2 id="featured-case-title">{featuredCase.title}</h2>
+		<dl>
+			<div><dt>{isEnglish ? 'Problem' : '문제'}</dt><dd>{featuredCase.problem}</dd></div>
+			<div><dt>{isEnglish ? 'Decision' : '내 결정'}</dt><dd>{featuredCase.action}</dd></div>
+			<div><dt>{isEnglish ? 'Result' : '검증 결과'}</dt><dd>{featuredCase.result}</dd></div>
+		</dl>
+	</section>}
+
+	{data.metrics?.length ? <section class:list={['project-metrics', `metrics-${data.metrics.length}`]} aria-label={isEnglish ? 'Key metrics' : '핵심 수치'}>
+		{data.metrics.map((metric) => <div><strong>{metric.value}</strong><span>{metric.label}</span>{metric.note && <small>{metric.note}</small>}</div>)}
+	</section> : null}
 
 	<div class="project-overview">
 		<dl class="project-facts">
@@ -37,7 +50,33 @@ const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '
 		{data.demo && <a href={data.demo}>{isEnglish ? 'Live demo' : '데모'} <span aria-hidden="true">↗</span></a>}
 	</nav>}
 
+	{data.architectureSteps?.length ? <section class="architecture-overview" aria-labelledby="architecture-overview-title">
+		<h2 id="architecture-overview-title">{isEnglish ? 'System flow' : '시스템 흐름'}</h2>
+		<ol>{data.architectureSteps.map((step) => <li><strong>{step.name}</strong><span>{step.detail}</span></li>)}</ol>
+	</section> : null}
+
+	{data.ownership ? <section class="ownership" aria-labelledby="ownership-title">
+		<h2 id="ownership-title">{isEnglish ? 'Ownership' : '기여 범위'}</h2>
+		<div><section><h3>{isEnglish ? 'Owned' : '직접 담당'}</h3><ul>{data.ownership.owned.map((item) => <li>{item}</li>)}</ul></section><section><h3>{isEnglish ? 'Collaborated' : '협업·팀 영역'}</h3><ul>{data.ownership.collaborated.map((item) => <li>{item}</li>)}</ul></section></div>
+	</section> : null}
+
+	{data.cover && <figure class="project-hero-frame"><img class="project-hero" width="960" height="540" src={mediaPath(data.cover)} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} loading="lazy" /></figure>}
+
 	<div class="project-body"><slot /></div>
+
+	{otherCases.length ? <section class="case-studies" aria-labelledby="case-studies-title">
+		<h2 id="case-studies-title">{isEnglish ? 'Engineering records' : '트러블슈팅과 작업 기록'}</h2>
+		<p class="case-studies-intro">{isEnglish ? 'Open a record to inspect the problem, decision, and verified outcome.' : '문제 상황과 판단, 조치, 검증 결과를 기록별로 펼쳐볼 수 있습니다.'}</p>
+		<div class="case-study-list">{otherCases.map((item, index) => <details>
+			<summary><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{item.title}</strong><small>{item.summary}</small></span><i aria-hidden="true"></i></summary>
+			<div class="case-study-body">
+				<div><h3>{isEnglish ? 'Problem' : '상황·원인'}</h3><p>{item.problem}</p></div>
+				<div><h3>{isEnglish ? 'Action' : '판단·조치'}</h3><p>{item.action}</p></div>
+				<div><h3>{isEnglish ? 'Result' : '검증 결과'}</h3><p>{item.result}</p></div>
+				{item.evidence.length ? <ul class="case-evidence">{item.evidence.map((evidence) => <li>{evidence}</li>)}</ul> : null}
+			</div>
+		</details>)}</div>
+	</section> : null}
 
 	{data.architecture && <section class="detail-section"><h2>{isEnglish ? 'Architecture' : '아키텍처'}</h2><p>{data.architecture}</p></section>}
 	{data.technicalChallenges?.length ? <section class="detail-section"><h2>{isEnglish ? 'Technical challenges' : '기술적 도전'}</h2><ul>{data.technicalChallenges.map((item) => <li>{item}</li>)}</ul></section> : null}
@@ -60,6 +99,19 @@ const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '
 	.brand-stripe span:nth-child(5) { background: var(--color-brand-free); }
 	.project-header h1 { margin-bottom: var(--space-4); font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -0.035em; }
 	.project-summary { margin: 0; color: var(--color-text-secondary); font-size: clamp(1.0625rem, 2vw, 1.25rem); line-height: 1.7; }
+	.featured-case { margin-bottom: var(--space-10); border-block: 1px solid var(--color-border); padding-block: var(--space-6); }
+	.featured-case h2 { margin: 0 0 var(--space-5); }
+	.featured-case dl { display: grid; gap: var(--space-4); margin: 0; }
+	.featured-case dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-4); }
+	.featured-case dt { padding-top: .3rem; }
+	.featured-case dd { line-height: 1.7; overflow-wrap: anywhere; }
+	.project-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); margin-bottom: var(--space-10); border-block: 1px solid var(--color-border); }
+	.project-metrics:where(.metrics-4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.project-metrics:where(.metrics-6) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.project-metrics div { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-5) var(--space-4); border-inline-end: 1px solid var(--color-border); }
+	.project-metrics strong { color: var(--color-accent); font-family: var(--font-family-heading); font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; }
+	.project-metrics span { font-size: var(--font-size-menu); }
+	.project-metrics small { color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
 	.project-overview { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(14rem, .8fr); gap: var(--space-10); margin-bottom: var(--space-8); padding-block: var(--space-8); border-block: 1px solid var(--color-border); }
 	.project-facts { display: grid; gap: var(--space-5); margin: 0; }
 	.project-facts div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-4); }
@@ -72,15 +124,75 @@ const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '
 	.project-links a { color: var(--color-text-primary); font-family: var(--font-family-heading); font-weight: var(--font-weight-semibold); text-underline-offset: .25em; }
 	.project-links a:hover { color: var(--color-accent); }
 	.project-links span { color: var(--color-accent); }
+	.architecture-overview, .ownership { max-width: var(--width-prose); margin-bottom: var(--space-12); }
+	.architecture-overview > h2, .ownership > h2 { margin-bottom: var(--space-5); }
+	.architecture-overview ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; border-block: 1px solid var(--color-border); list-style: none; counter-reset: architecture; }
+	.architecture-overview li { position: relative; display: grid; align-content: start; gap: var(--space-2); min-width: 0; margin: 0; padding: var(--space-5) var(--space-4); border-inline-end: 1px solid var(--color-border); counter-increment: architecture; }
+	.architecture-overview li::before { content: '0' counter(architecture); color: var(--color-accent); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
+	.architecture-overview strong { font-family: var(--font-family-heading); }
+	.architecture-overview span { color: var(--color-text-secondary); font-size: var(--font-size-meta); line-height: 1.6; }
+	.ownership > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--color-border); }
+	.ownership section { padding: var(--space-5) var(--space-6); }
+	.ownership section + section { border-inline-start: 1px solid var(--color-border); }
+	.ownership h3 { color: var(--color-accent); font-family: var(--font-family-code); font-size: var(--font-size-meta); letter-spacing: .04em; text-transform: uppercase; }
+	.ownership ul { margin-bottom: 0; padding-inline-start: var(--space-5); }
+	.ownership li { color: var(--color-text-secondary); line-height: 1.7; overflow-wrap: anywhere; }
 	.project-body, .detail-section { max-width: var(--width-prose); }
 	.project-body { line-height: var(--line-height-body); }
+	.project-body :global(figure) { margin: var(--space-10) 0; }
+	.project-body :global(figure img) { display: block; width: 100%; max-height: 42rem; object-fit: contain; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.project-body :global(figcaption) { margin-top: var(--space-3); color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); line-height: 1.6; }
+	.project-body :global(.project-gallery) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-block: var(--space-10); }
+	.project-body :global(.project-gallery figure) { margin: 0; }
+	.project-body :global(.project-gallery img) { height: 100%; max-height: 24rem; object-fit: cover; }
+	.project-body :global(blockquote) { margin: var(--space-8) 0; padding: var(--space-5) var(--space-6); border-inline-start: 3px solid var(--color-accent); background: var(--color-surface); color: var(--color-text-primary); }
+	.project-body :global(table) { display: block; width: 100%; margin-block: var(--space-8); overflow-x: auto; border-collapse: collapse; }
+	.project-body :global(th), .project-body :global(td) { padding: var(--space-3) var(--space-4); border-block: 1px solid var(--color-border); text-align: start; vertical-align: top; }
+	.project-body :global(th) { color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
+	.project-body :global(.body-details) { margin-block: var(--space-8); border-block: 1px solid var(--color-border); }
+	.project-body :global(.body-details > summary) { position: relative; padding: var(--space-5) var(--space-8) var(--space-5) 0; cursor: pointer; list-style: none; font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); font-weight: var(--font-weight-semibold); }
+	.project-body :global(.body-details > summary::-webkit-details-marker) { display: none; }
+	.project-body :global(.body-details > summary::after) { content: '+'; position: absolute; inset: var(--space-5) 0 auto auto; color: var(--color-accent); font-family: var(--font-family-code); font-weight: var(--font-weight-regular); }
+	.project-body :global(.body-details[open] > summary::after) { content: '−'; }
+	.project-body :global(.body-details > figure) { margin-top: var(--space-2); }
+	.case-studies { max-width: var(--width-prose); margin-top: var(--space-16); }
+	.case-studies > h2 { margin-bottom: var(--space-3); }
+	.case-studies-intro { margin-bottom: var(--space-7); color: var(--color-text-secondary); }
+	.case-study-list { border-top: 1px solid var(--color-border); }
+	.case-study-list details { border-bottom: 1px solid var(--color-border); }
+	.case-study-list summary { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; gap: var(--space-4); align-items: start; padding-block: var(--space-5); cursor: pointer; list-style: none; }
+	.case-study-list summary::-webkit-details-marker { display: none; }
+	.case-study-list summary > span:first-child { color: var(--color-accent); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
+	.case-study-list summary > span:nth-child(2) { display: grid; gap: var(--space-2); }
+	.case-study-list summary strong { font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); }
+	.case-study-list summary small { color: var(--color-text-secondary); font-size: var(--font-size-menu); line-height: 1.6; }
+	.case-study-list summary i { position: relative; width: 1rem; height: 1rem; margin-top: .2rem; }
+	.case-study-list summary i::before, .case-study-list summary i::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-accent); transition: transform var(--duration-normal) var(--ease-standard); }
+	.case-study-list summary i::after { transform: rotate(90deg); }
+	.case-study-list details[open] summary i::after { transform: rotate(0); }
+	.case-study-list summary:hover strong { color: var(--color-accent); }
+	.case-study-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: 0 0 var(--space-7) 4rem; overflow-wrap: anywhere; }
+	.case-study-body h3 { margin-bottom: var(--space-2); color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); letter-spacing: .04em; text-transform: uppercase; }
+	.case-study-body p { margin: 0; line-height: var(--line-height-body); }
+	.case-evidence { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--color-border); background: var(--color-surface); }
+	.case-evidence li { margin-inline-start: var(--space-4); color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
 	.detail-section { margin-top: var(--space-12); }
 	.detail-section h2 { margin-bottom: var(--space-5); }
 	.detail-section p, .detail-section li { line-height: var(--line-height-body); }
 	.detail-section a { overflow-wrap: anywhere; }
 	@media (max-width: 40rem) {
+		.featured-case dl > div { grid-template-columns: 1fr; gap: var(--space-1); }
 		.project-hero-frame { margin-bottom: var(--space-8); }
 		.project-overview { grid-template-columns: 1fr; gap: var(--space-6); }
 		.project-facts div { grid-template-columns: 4.5rem minmax(0, 1fr); }
+		.project-body :global(.project-gallery) { grid-template-columns: 1fr; }
+		.project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.project-metrics div:nth-child(2n) { border-inline-end: 0; }
+		.case-study-body { padding-inline-start: 0; }
+		.architecture-overview ol { grid-template-columns: 1fr; }
+		.architecture-overview li { border-inline-end: 0; border-bottom: 1px solid var(--color-border); }
+		.architecture-overview li:last-child { border-bottom: 0; }
+		.ownership > div { grid-template-columns: minmax(0, 1fr); }
+		.ownership section + section { border-inline-start: 0; border-top: 1px solid var(--color-border); }
 	}
 </style>

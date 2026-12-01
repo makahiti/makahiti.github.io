@@ -87,6 +87,8 @@ export function validateEntry(file, data, kind) {
 		for (const field of ['role', 'type', 'status', 'startDate']) requiredString(data, field, file);
 		if (!Array.isArray(data.techStack)) throw new Error(`${file}: techStack must be an array`);
 		assertSafeRelative(data.cover, file, 'cover');
+		if (data.gallery !== undefined && !Array.isArray(data.gallery)) throw new Error(`${file}: gallery must be an array`);
+		for (const image of data.gallery ?? []) assertSafeRelative(image, file, 'gallery image');
 		assertHttps(data.github, file, 'github');
 		assertHttps(data.demo, file, 'demo');
 		if (Array.isArray(data.relatedPosts) && data.relatedPosts.some((href) => typeof href !== 'string' || !/^\/(?:en\/)?blog\/[a-z0-9-]+\/$/.test(href))) throw new Error(`${file}: invalid relatedPosts path`);
@@ -123,7 +125,7 @@ export function prepareContent({ source, destination, requireSource = false }) {
 			const key = `${kind}:${data.lang}:${data.slug}`;
 			if (slugs.has(key)) throw new Error(`${file}: duplicate slug ${data.lang}/${data.slug}`);
 			slugs.add(key);
-			for (const reference of [data.heroImage, data.cover].filter((value) => typeof value === 'string')) {
+			for (const reference of [data.heroImage, data.cover, ...(data.gallery ?? [])].filter((value) => typeof value === 'string')) {
 				assertSafeRelative(reference, file, 'image');
 				media.add(reference.replaceAll('\\', '/'));
 			}
