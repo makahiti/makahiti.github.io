@@ -62,7 +62,7 @@ const projects = defineCollection({
 					width: z.number().int().positive().optional(),
 					height: z.number().int().positive().optional(),
 					portrait: z.boolean().optional(),
-				}),
+				}).optional(),
 				system: z.object({
 					title: z.string(),
 					explanation: z.string(),

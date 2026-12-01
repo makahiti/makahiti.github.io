@@ -16,3 +16,13 @@
 - private 콘텐츠 저장소, Pages CMS 인증, Actions credential, Giscus 외부 설정은 사용자 작업 대기 상태다.
 - 실제 콘텐츠 작성과 브랜드 디자인·SVG·애니메이션은 범위에서 제외했다.
 - 상세 결과는 `docs/TEST_REPORT.md`, 운영 절차는 `docs/CONTENT_MANAGEMENT.md`와 `docs/DEPLOYMENT.md`를 따른다.
+
+## 2026-12-01 연동 검증
+
+- 비공개 `makahiti/blog-content`에 Pages CMS가 연결됐다. 블로그 커버와 프로필 편집을 지원한다.
+- 승인된 Markdown·MDX의 본문 이미지를 공개 허용 목록에 포함했다. [본문 이미지 수정 배포](https://github.com/makahiti/makahiti.github.io/actions/runs/46597697968)
+- 프로젝트 상세에 핵심 수치, 시스템 흐름, 기여 범위, 작업 기록, 본문 갤러리 스타일을 적용했다. 실제 프로젝트 3개를 모바일·데스크톱에서 확인했고 비공개 콘텐츠 checkout, 공개 산출물 검사, Pages 배포를 통과했다. [포트폴리오 배포](https://github.com/makahiti/makahiti.github.io/actions/runs/46601815946)
+- 공개 저장소에 Giscus 앱을 설치했다. 첫 글에서 댓글 목록과 GitHub 로그인 버튼이 표시되는 것을 확인했다. 실제 댓글 등록은 검증하지 않았다.
+- 첫 글은 전체 목록과 FREE 카테고리 양쪽에서 확인했다.
+- 한·영 프로필과 한국어 프로젝트 PHONE BOOTH, MELLY, DDUBI가 공개돼 있다.
+- 블로그에 최초 아날로그 방송 콘셉트를 적용하고 포트폴리오의 서비스 도식과 MELLY 시연 영상을 배포했다. [블로그·포트폴리오 배포](https://github.com/makahiti/makahiti.github.io/actions/runs/46607115174)

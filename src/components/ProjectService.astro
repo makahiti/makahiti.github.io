@@ -15,10 +15,10 @@ const { purpose, journey, screen, system } = service;
 	<ol class="flow" aria-labelledby="service-journey">
 		{journey.map((step) => <li><span>{step}</span></li>)}
 	</ol>
-	<figure class:list={['service-screen', { portrait: screen.portrait }]}>
+	{screen && <figure class:list={['service-screen', { portrait: screen.portrait }]}>
 		<img src={`/content-media/${screen.image.replace(/^media\//, '')}`} alt={screen.alt} width={screen.width} height={screen.height} loading="lazy" />
 		<figcaption>{screen.caption}</figcaption>
-	</figure>
+	</figure>}
 </section>
 
 <section class="service-section" aria-labelledby="service-system">
