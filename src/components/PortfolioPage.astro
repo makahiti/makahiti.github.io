@@ -10,34 +10,36 @@ const prefix = isEnglish ? '/en' : '';
 const featured = projects.filter((project) => project.data.featured);
 const remaining = projects.filter((project) => !project.data.featured);
 const technologies = [...new Set([...projects.flatMap((project) => project.data.techStack), ...(profile.skills ?? [])])].sort();
-const empty = isEnglish ? 'Content is being prepared.' : '콘텐츠를 준비 중입니다.';
+const name = profile.name?.trim();
+const introduction = profile.introduction?.trim();
 const projectHref = (slug: string) => `${prefix}/portfolio/projects/${slug}/`;
 ---
 
 <div class="portfolio-page">
 	<section id="about" class:list={['profile', { 'profile-with-image': profile.image }]}>
-		{profile.image && <img class="profile-image" width="360" height="360" src={`/content-media/${profile.image.replace(/^media\//, '')}`} alt={profile.imageAlt ?? profile.name ?? ''} />}
+		{profile.image && <img class="profile-image" width="360" height="360" src={`/content-media/${profile.image.replace(/^media\//, '')}`} alt={profile.imageAlt?.trim() || name || ''} />}
 		<div class="profile-copy">
-			<h1>{profile.name ?? 'Portfolio'}</h1>
-			<p class="introduction">{profile.introduction ?? empty}</p>
+			<h1>{name || (isEnglish ? 'Portfolio' : '포트폴리오')}</h1>
+			{introduction && <p class="introduction">{introduction}</p>}
 			{profile.contacts?.length ? <ul class="contact-links">{profile.contacts.map((contact) => <li><a href={contact.url}>{contact.label}</a></li>)}</ul> : null}
 		</div>
 	</section>
 
-	<section id="featured" class="portfolio-section">
+	{featured.length > 0 && <section id="featured" class="portfolio-section">
 		<header class="section-heading"><h2>{isEnglish ? 'Featured projects' : '대표 프로젝트'}</h2></header>
-		{featured.length ? <ul class="featured-projects">{featured.map((project) => <li>
+		<ul class="featured-projects">{featured.map((project) => <li>
 			{project.data.cover && <a class="project-cover" href={projectHref(project.data.slug)} tabindex="-1" aria-hidden="true"><img width="480" height="270" src={`/content-media/${project.data.cover.replace(/^media\//, '')}`} alt="" loading="lazy" /></a>}
 			<div class="project-copy"><h3><a href={projectHref(project.data.slug)}>{project.data.title}</a></h3><p>{project.data.description}</p><p class="project-role">{project.data.role}</p></div>
-		</li>)}</ul> : <p>{empty}</p>}
-	</section>
+		</li>)}</ul>
+	</section>}
 
 	{remaining.length ? <section id="projects" class="portfolio-section">
-		<header class="section-heading"><h2>{isEnglish ? 'More projects' : '기타 프로젝트'}</h2></header>
+		<header class="section-heading"><h2>{featured.length ? (isEnglish ? 'More projects' : '기타 프로젝트') : (isEnglish ? 'Projects' : '프로젝트')}</h2></header>
 		<ul class="project-list">{remaining.map((project) => <li><a class="project-list-link" href={projectHref(project.data.slug)}><span class="project-list-title">{project.data.title}</span><span class="project-list-description">{project.data.description}</span><span class="project-list-meta">{project.data.role} · {project.data.techStack.join(', ')}</span><span class="project-list-arrow" aria-hidden="true">↗</span></a></li>)}</ul>
 	</section> : null}
 
-	<section id="skills" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2></header>{technologies.length ? <ul class="technology-list">{technologies.map((skill) => <li>{skill}</li>)}</ul> : <p>{empty}</p>}</section>
+	{projects.length === 0 && <p class="portfolio-section">{isEnglish ? 'There are no published projects yet.' : '아직 공개된 프로젝트가 없습니다.'}</p>}
+	{technologies.length > 0 && <section id="skills" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2></header><ul class="technology-list">{technologies.map((skill) => <li>{skill}</li>)}</ul></section>}
 	{(profile.education?.length || profile.certifications?.length) ? <div class="profile-details">
 		{profile.education?.length ? <section id="education" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Education' : '교육'}</h2></header><ul class="plain-list">{profile.education.map((item) => <li><span>{item.name}</span>{item.period && <time>{item.period}</time>}</li>)}</ul></section> : null}
 		{profile.certifications?.length ? <section id="certifications" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2></header><ul class="plain-list">{profile.certifications.map((item) => <li><span>{item.name}</span>{item.date && <time>{item.date}</time>}</li>)}</ul></section> : null}

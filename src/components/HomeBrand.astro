@@ -1,37 +1,19 @@
 ---
-import HomeCharacter from './HomeCharacter.astro';
-
 interface Props { locale: 'ko' | 'en'; }
 
 const { locale } = Astro.props;
 const prefix = locale === 'en' ? '/en' : '';
-
 ---
-
-<script is:inline>
-	(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		try {
-			const key = 'makahiti-home-intro';
-			if (sessionStorage.getItem(key)) return;
-			sessionStorage.setItem(key, '1');
-			document.documentElement.dataset.brandIntro = '';
-		} catch {
-			// Keep the final state when session storage is unavailable.
-		}
-	})();
-</script>
 
 <main class="home">
 	<div class="brand">
-		<HomeCharacter />
-		<h1>MAKAHITI</h1>
-		<div class="signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+		<h1 class="sr-only">MAKAHITI</h1>
+		<img src="/brand-concept.png" width="1448" height="1086" alt="" fetchpriority="high" />
+		<nav aria-label={locale === 'en' ? 'Main sections' : '주요 영역'}>
+			<a class="blog" href={`${prefix}/blog/`}><span class="sr-only">BLOG</span></a>
+			<a class="portfolio" href={`${prefix}/portfolio/`}><span class="sr-only">PORTFOLIO</span></a>
+		</nav>
 	</div>
-	<nav aria-label={locale === 'en' ? 'Main sections' : '주요 영역'}>
-		<a href={`${prefix}/blog/`}>BLOG</a>
-		<a href={`${prefix}/portfolio/`}>PORTFOLIO</a>
-	</nav>
 </main>
 
 <style>
@@ -39,58 +21,19 @@ const prefix = locale === 'en' ? '/en' : '';
 		min-height: 100vh;
 		min-height: 100svh;
 		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: var(--space-8);
-		padding: var(--space-8) var(--page-gutter);
-		text-align: center;
+		place-items: center;
+		padding: var(--space-4);
 	}
-	.brand { display: grid; justify-items: center; gap: var(--space-4); }
-	h1 {
-		margin: 0;
-		font-family: var(--font-family-wordmark);
-		font-size: var(--font-size-wordmark);
-		font-weight: var(--font-weight-bold);
-		letter-spacing: var(--letter-spacing-wide);
-		line-height: 1;
-	}
-	.signal {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		width: min(100%, 18rem);
-		height: 0.25rem;
-		transform: skewX(-24deg);
-	}
-	.signal span:nth-child(1) { background: var(--color-brand-infra); }
-	.signal span:nth-child(2) { background: var(--color-brand-ai); }
-	.signal span:nth-child(3) { background: var(--color-brand-dev); }
-	.signal span:nth-child(4) { background: var(--color-brand-cs); }
-	.signal span:nth-child(5) { background: var(--color-brand-free); }
-	nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-8); }
+	.brand { position: relative; width: min(100%, 64rem, 128svh); }
+	img { display: block; width: 100%; height: auto; }
 	nav a {
-		display: inline-grid;
-		align-items: center;
+		position: absolute;
+		top: 88.4%;
+		min-width: 44px;
 		min-height: 44px;
-		color: var(--color-foreground);
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-semibold);
-		font-size: var(--font-size-menu);
-		text-underline-offset: 0.35em;
+		height: 7%;
+		transform: translate(-50%, -50%);
 	}
-	nav a:hover, nav a:focus-visible { color: var(--color-accent); }
-
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html[data-brand-intro]) h1,
-		:global(html[data-brand-intro]) .signal { animation: signal-reveal 400ms 1600ms ease-out both; }
-		:global(html[data-brand-intro]) nav { animation: links-arrive 300ms 2000ms ease-out both; }
-		:global(html[data-brand-intro]) nav:focus-within { animation: none; }
-	}
-	@keyframes signal-reveal {
-		from { clip-path: inset(0 100% 0 0); }
-		to { clip-path: inset(0); }
-	}
-	@keyframes links-arrive {
-		from { translate: 0 0.25rem; }
-		to { translate: 0; }
-	}
+	.blog { left: 38.5%; width: 13%; }
+	.portfolio { left: 57.7%; width: 21%; }
 </style>

@@ -5,36 +5,23 @@ test('home exposes only the required destination structure', async ({ page }) =>
 	await expect(page.locator('header')).toHaveCount(0);
 	await expect(page.locator('footer')).toHaveCount(0);
 	await expect(page.getByRole('heading', { name: 'MAKAHITI' })).toBeVisible();
-	await expect(page.locator('.signal span')).toHaveCount(5);
-	const outline = page.locator('svg.character [data-part="silhouette"] path');
-	const zipper = page.locator('svg.character [data-part="zipper"] path').first();
-	await expect(outline).toHaveAttribute('pathLength', '1');
-	await expect(outline).toHaveCSS('animation-delay', '0.4s');
-	await expect(zipper).toHaveCSS('animation-delay', '0.78s');
+	const logo = page.locator('main img');
+	await expect(logo).toHaveAttribute('src', '/brand-concept.png');
+	await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1448);
 	await expect(page.getByRole('link', { name: 'BLOG' })).toHaveAttribute('href', '/blog/');
 	await expect(page.getByRole('link', { name: 'PORTFOLIO' })).toHaveAttribute('href', '/portfolio/');
-	await expect(page.locator('html')).toHaveAttribute('data-brand-intro', '');
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('link', { name: 'BLOG' })).toBeFocused();
-	await page.reload();
-	await expect(page.locator('html')).not.toHaveAttribute('data-brand-intro', '');
-	await expect(outline).toHaveCSS('stroke-dasharray', 'none');
 	await page.goto('/en/');
 	await expect(page.getByRole('link', { name: 'PORTFOLIO' })).toHaveAttribute('href', '/en/portfolio/');
 });
 
-test('home respects reduced motion and works without JavaScript', async ({ browser, page }) => {
-	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/');
-	await expect(page.locator('html')).not.toHaveAttribute('data-brand-intro', '');
-	await expect(page.getByRole('heading', { name: 'MAKAHITI' })).toHaveCSS('animation-name', 'none');
-	await expect(page.locator('svg.character [data-part="silhouette"] path')).toHaveCSS('animation-name', 'none');
-
+test('home works without JavaScript', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 568 } });
 	try {
 		const fallback = await context.newPage();
-		await fallback.goto(new URL('/en/', page.url()).href);
-		await expect(fallback.getByRole('heading', { name: 'MAKAHITI' })).toBeVisible();
+		await fallback.goto(new URL('/en/', baseURL).href);
+		await expect(fallback.locator('main img')).toBeVisible();
 		await fallback.getByRole('link', { name: 'BLOG' }).click();
 		await expect(fallback).toHaveURL(/\/en\/blog\/$/);
 	} finally {
