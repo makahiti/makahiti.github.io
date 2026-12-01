@@ -14,12 +14,23 @@ test('blog, translation, toc, code and diagram render without console errors', a
 	page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 	await page.goto('/blog/ko-post/');
 	await expect(page.getByRole('heading', { name: '한국어 테스트 글' })).toBeVisible();
+	await expect(page.locator('.hero-image img')).toHaveAttribute('src', '/content-media/fixture-image.svg');
 	await expect(page.locator('.toc a:visible').first()).toContainText('테스트 섹션');
 	await expect(page.locator('pre.mermaid svg')).toBeVisible();
 	await page.getByRole('button', { name: 'Copy' }).click();
 	await expect(page.getByRole('status')).toContainText('Code copied');
 	await expect(page.getByRole('link', { name: 'EN' })).toHaveAttribute('href', '/en/blog/en-post/');
 	expect(errors).toEqual([]);
+});
+
+test('content images render in blog and portfolio surfaces', async ({ page }) => {
+	await page.goto('/blog/page/2/');
+	await expect(page.locator('.post-list li').filter({ hasText: '한국어 테스트 글' }).locator('.post-cover img')).toHaveAttribute('src', '/content-media/fixture-image.svg');
+	await page.goto('/portfolio/');
+	await expect(page.locator('.profile-image')).toHaveAttribute('src', '/content-media/fixture-image.svg');
+	await expect(page.locator('.project-cover img').first()).toHaveAttribute('src', '/content-media/fixture-image.svg');
+	await page.goto('/portfolio/projects/ko-project/');
+	await expect(page.locator('.project-hero')).toHaveAttribute('src', '/content-media/fixture-image.svg');
 });
 
 test('search overlay supports keyboard open, escape and focus restore', async ({ page }) => {

@@ -7,6 +7,9 @@ tags: ['fixture']
 pubDate: '2026-01-02'
 lang: 'ko'
 translationKey: 'fixture-post'
+heroImage: 'media/fixture-image.svg'
+cover: 'media/fixture-image.svg'
+heroAlt: '테스트 이미지'
 draft: false
 approved: true
 ---

@@ -86,6 +86,20 @@ export function prepareContent({ source, destination, requireSource = false }) {
 			pending.push({ kind, file, relative: path.relative(root, file) });
 		}
 	}
+	const profile = path.join(source, 'data', 'profile.json');
+	let profileData;
+	if (fs.existsSync(profile)) {
+		profileData = JSON.parse(fs.readFileSync(profile, 'utf8'));
+		if (profileData.approved !== true) throw new Error('profile.json: approved must be true');
+		for (const locale of ['ko', 'en']) {
+			const localized = profileData[locale] ?? {};
+			const contacts = localized.contacts ?? [];
+			if (!Array.isArray(contacts)) throw new Error(`profile.json: ${locale}.contacts must be an array`);
+			for (const contact of contacts) assertHttps(contact?.url, 'profile.json', `${locale} contact`);
+			assertSafeRelative(localized.image, 'profile.json', `${locale} image`);
+			if (typeof localized.image === 'string') media.add(localized.image.replaceAll('\\', '/'));
+		}
+	}
 
 	const sourceMedia = path.resolve(source, 'media');
 	for (const reference of media) {
@@ -108,15 +122,7 @@ export function prepareContent({ source, destination, requireSource = false }) {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.copyFileSync(path.join(sourceMedia, clean), target);
 	}
-	const profile = path.join(source, 'data', 'profile.json');
-	if (fs.existsSync(profile)) {
-		const profileData = JSON.parse(fs.readFileSync(profile, 'utf8'));
-		if (profileData.approved !== true) throw new Error('profile.json: approved must be true');
-		for (const locale of ['ko', 'en']) {
-			const contacts = profileData[locale]?.contacts ?? [];
-			if (!Array.isArray(contacts)) throw new Error(`profile.json: ${locale}.contacts must be an array`);
-			for (const contact of contacts) assertHttps(contact?.url, 'profile.json', `${locale} contact`);
-		}
+	if (profileData) {
 		const target = path.join(staging, 'data', 'profile.json');
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.copyFileSync(profile, target);

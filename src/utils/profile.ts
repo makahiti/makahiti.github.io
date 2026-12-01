@@ -4,6 +4,8 @@ import type { SiteLocale } from '../config/site';
 
 export interface ProfileData {
 	name?: string;
+	image?: string;
+	imageAlt?: string;
 	introduction?: string;
 	contacts?: { label: string; url: string }[];
 	skills?: string[];

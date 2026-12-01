@@ -12,8 +12,10 @@ test('copies only approved, non-draft content', () => {
 	fs.rmSync(destination, { recursive: true });
 	const result = prepareContent({ source: fixture, destination });
 	assert.equal(result.published, 24);
+	assert.equal(result.media, 1);
 	assert.equal(fs.existsSync(path.join(destination, 'blog', 'private-draft.md')), false);
 	assert.equal(fs.readFileSync(path.join(destination, 'blog', 'ko-post.md'), 'utf8').includes('한국어 테스트 글'), true);
+	assert.equal(fs.existsSync(path.join(destination, 'media', 'fixture-image.svg')), true);
 	fs.rmSync(destination, { recursive: true });
 });
 
@@ -48,5 +50,13 @@ test('requires explicit profile approval', () => {
 	fs.mkdirSync(path.join(source, 'data'), { recursive: true });
 	fs.writeFileSync(path.join(source, 'data', 'profile.json'), JSON.stringify({ approved: false, ko: {}, en: {} }));
 	assert.throws(() => prepareContent({ source, destination: path.join(source, 'out') }), /approved must be true/);
+	fs.rmSync(source, { recursive: true });
+});
+
+test('rejects unsafe profile image paths', () => {
+	const source = fs.mkdtempSync(path.join(os.tmpdir(), 'makahiti-profile-image-'));
+	fs.mkdirSync(path.join(source, 'data'), { recursive: true });
+	fs.writeFileSync(path.join(source, 'data', 'profile.json'), JSON.stringify({ approved: true, ko: { image: '../private.png' }, en: {} }));
+	assert.throws(() => prepareContent({ source, destination: path.join(source, 'out') }), /unsafe ko image path/);
 	fs.rmSync(source, { recursive: true });
 });

@@ -9,6 +9,7 @@ status: 'completed'
 startDate: '2026-01-01'
 lang: 'ko'
 translationKey: 'fixture-project'
+cover: 'media/fixture-image.svg'
 draft: false
 approved: true
 featured: true

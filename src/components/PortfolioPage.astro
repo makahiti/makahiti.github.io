@@ -9,16 +9,23 @@ const featured = projects.filter((project) => project.data.featured);
 const technologies = [...new Set([...projects.flatMap((project) => project.data.techStack), ...(profile.skills ?? [])])].sort();
 const empty = isEnglish ? 'Content is being prepared.' : '콘텐츠를 준비 중입니다.';
 ---
-<section id="about"><h1>{profile.name ?? 'Portfolio'}</h1><p>{profile.introduction ?? empty}</p>{profile.contacts?.length ? <ul>{profile.contacts.map((contact) => <li><a href={contact.url}>{contact.label}</a></li>)}</ul> : null}</section>
-<section id="featured"><h2>{isEnglish ? 'Featured projects' : '대표 프로젝트'}</h2>{featured.length ? <ul class="projects">{featured.map((project) => <li><h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p></li>)}</ul> : <p>{empty}</p>}</section>
-<section id="projects"><h2>{isEnglish ? 'All projects' : '전체 프로젝트'}</h2>{projects.length ? <ul class="projects">{projects.map((project) => <li><h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p><p>{project.data.role} · {project.data.techStack.join(', ')}</p></li>)}</ul> : <p>{empty}</p>}</section>
+<section id="about" class:list={{ 'profile-with-image': profile.image }}>
+	{profile.image && <img class="profile-image" width="360" height="360" src={`/content-media/${profile.image.replace(/^media\//, '')}`} alt={profile.imageAlt ?? profile.name ?? ''} />}
+	<div><h1>{profile.name ?? 'Portfolio'}</h1><p>{profile.introduction ?? empty}</p>{profile.contacts?.length ? <ul>{profile.contacts.map((contact) => <li><a href={contact.url}>{contact.label}</a></li>)}</ul> : null}</div>
+</section>
+<section id="featured"><h2>{isEnglish ? 'Featured projects' : '대표 프로젝트'}</h2>{featured.length ? <ul class="projects">{featured.map((project) => <li>{project.data.cover && <a class="project-cover" href={`${prefix}/portfolio/projects/${project.data.slug}/`} tabindex="-1" aria-hidden="true"><img width="480" height="270" src={`/content-media/${project.data.cover.replace(/^media\//, '')}`} alt="" loading="lazy" /></a>}<h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p></li>)}</ul> : <p>{empty}</p>}</section>
+<section id="projects"><h2>{isEnglish ? 'All projects' : '전체 프로젝트'}</h2>{projects.length ? <ul class="projects">{projects.map((project) => <li>{project.data.cover && <a class="project-cover" href={`${prefix}/portfolio/projects/${project.data.slug}/`} tabindex="-1" aria-hidden="true"><img width="480" height="270" src={`/content-media/${project.data.cover.replace(/^media\//, '')}`} alt="" loading="lazy" /></a>}<h3><a href={`${prefix}/portfolio/projects/${project.data.slug}/`}>{project.data.title}</a></h3><p>{project.data.description}</p><p>{project.data.role} · {project.data.techStack.join(', ')}</p></li>)}</ul> : <p>{empty}</p>}</section>
 <section id="skills"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2>{technologies.length ? <ul class="inline">{technologies.map((skill) => <li>{skill}</li>)}</ul> : <p>{empty}</p>}</section>
 <section id="education"><h2>{isEnglish ? 'Education' : '교육'}</h2>{profile.education?.length ? <ul>{profile.education.map((item) => <li>{item.name}{item.period && ` · ${item.period}`}</li>)}</ul> : <p>{empty}</p>}</section>
 <section id="certifications"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2>{profile.certifications?.length ? <ul>{profile.certifications.map((item) => <li>{item.name}{item.date && ` · ${item.date}`}</li>)}</ul> : <p>{empty}</p>}</section>
 <style>
 	section { margin-bottom: var(--space-12); }
+	.profile-with-image { display: grid; grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+	.profile-image { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--color-border); background: var(--color-surface); }
 	.projects { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-6); padding: 0; list-style: none; }
 	.projects li { padding: var(--space-5); border: 1px solid var(--color-border); }
+	.project-cover { display: block; margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-5); aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+	.project-cover img { width: 100%; height: 100%; object-fit: cover; }
 	.inline { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: 0; list-style: none; }
-	@media (max-width: 48rem) { .projects { grid-template-columns: 1fr; } }
+	@media (max-width: 48rem) { .profile-with-image, .projects { grid-template-columns: 1fr; } .profile-image { max-width: 18rem; } }
 </style>
