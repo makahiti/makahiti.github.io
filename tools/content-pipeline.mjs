@@ -32,25 +32,29 @@ function assertSafeRelative(value, file, field) {
 	if (!normalized.startsWith('media/')) throw new Error(`${file}: ${field} must be under media/`);
 }
 
-function collectBodyImages(body, file, media) {
+function collectBodyMedia(body, file, media) {
 	const parseBody = path.extname(file) === '.mdx' ? mdxToHast : markdownToHast;
 	const publicPrefix = '/content-media/';
-	function visit(node) {
-		const src = node.type === 'element' && node.tagName === 'img'
-			? node.properties.src
-			: (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === 'img'
-				? node.attributes.find((attr) => attr.type === 'mdxJsxAttribute' && attr.name === 'src')?.value
-				: undefined;
-		if (typeof src === 'string' && src.startsWith(publicPrefix)) {
-			let segments;
-			try { segments = src.slice(publicPrefix.length).split(/[?#]/, 1)[0].split('/').map(decodeURIComponent); }
-			catch { throw new Error(`${file}: unsafe body image path`); }
-			if (segments.some((part) => /[/\\%]/.test(part))) throw new Error(`${file}: unsafe body image path`);
-			const reference = `media/${segments.join('/')}`;
-			assertSafeRelative(reference, file, 'body image');
-			media.add(reference);
-		}
-		for (const child of node.children ?? []) visit(child);
+	function addReference(src, field) {
+		if (typeof src !== 'string' || !src.startsWith(publicPrefix)) return;
+		let segments;
+		try { segments = src.slice(publicPrefix.length).split(/[?#]/, 1)[0].split('/').map(decodeURIComponent); }
+		catch { throw new Error(`${file}: unsafe ${field} path`); }
+		if (segments.some((part) => /[/\\%]/.test(part))) throw new Error(`${file}: unsafe ${field} path`);
+		const reference = `media/${segments.join('/')}`;
+		assertSafeRelative(reference, file, field);
+		media.add(reference);
+	}
+	function visit(node, inVideo = false) {
+		const isJsx = node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
+		const tag = node.type === 'element' ? node.tagName : isJsx ? node.name : undefined;
+		const attribute = (name) => node.type === 'element'
+			? node.properties[name]
+			: node.attributes?.find((attr) => attr.type === 'mdxJsxAttribute' && attr.name === name)?.value;
+		if (tag === 'img') addReference(attribute('src'), 'body image');
+		if (tag === 'video') addReference(attribute('poster'), 'body video poster');
+		if (tag === 'video' || (tag === 'source' && inVideo)) addReference(attribute('src'), 'body video');
+		for (const child of node.children ?? []) visit(child, inVideo || tag === 'video');
 	}
 	visit(parseBody(body, { features: { rawHtml: true } }));
 }
@@ -125,11 +129,12 @@ export function prepareContent({ source, destination, requireSource = false }) {
 			const key = `${kind}:${data.lang}:${data.slug}`;
 			if (slugs.has(key)) throw new Error(`${file}: duplicate slug ${data.lang}/${data.slug}`);
 			slugs.add(key);
-			for (const reference of [data.heroImage, data.cover, ...(data.gallery ?? [])].filter((value) => typeof value === 'string')) {
+			const projectScreen = kind === 'projects' ? data.service?.screen?.image : undefined;
+			for (const reference of [data.heroImage, data.cover, projectScreen, ...(data.gallery ?? [])].filter((value) => typeof value === 'string')) {
 				assertSafeRelative(reference, file, 'image');
 				media.add(reference.replaceAll('\\', '/'));
 			}
-			collectBodyImages(body, file, media);
+			collectBodyMedia(body, file, media);
 			pending.push({ kind, file, relative: path.relative(root, file) });
 		}
 	}

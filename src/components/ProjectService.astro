@@ -1,0 +1,71 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Service = NonNullable<CollectionEntry<'projects'>['data']['service']>;
+interface Props { service: Service; isEnglish: boolean; }
+
+const { service, isEnglish } = Astro.props;
+const { purpose, journey, screen, system } = service;
+---
+
+<section class="service-section" aria-labelledby="service-purpose">
+	<h2 id="service-purpose">{isEnglish ? 'Why we built it' : '왜 만들었나'}</h2>
+	<p>{purpose}</p>
+	<h3 id="service-journey">{isEnglish ? 'User flow' : '사용 흐름'}</h3>
+	<ol class="flow" aria-labelledby="service-journey">
+		{journey.map((step) => <li><span>{step}</span></li>)}
+	</ol>
+	<figure class:list={['service-screen', { portrait: screen.portrait }]}>
+		<img src={`/content-media/${screen.image.replace(/^media\//, '')}`} alt={screen.alt} width={screen.width} height={screen.height} loading="lazy" />
+		<figcaption>{screen.caption}</figcaption>
+	</figure>
+</section>
+
+<section class="service-section" aria-labelledby="service-system">
+	<h2 id="service-system">{system.title}</h2>
+	<p>{system.explanation}</p>
+	<figure class="system-diagram" aria-labelledby="service-system" aria-describedby="system-note">
+		{system.entry && <p class="system-entry">{system.entry}</p>}
+		<div class:list={['system-lanes', { 'from-entry': system.entry }]}>
+		{system.lanes.map((lane) => <div class="system-lane">
+			<h3>{lane.label}</h3>
+			<ol class="flow" aria-label={lane.label}>
+				{lane.steps.map((step) => <li><span>{step}</span></li>)}
+			</ol>
+			{lane.outcome && <p class="lane-outcome">{lane.outcome}</p>}
+		</div>)}
+		</div>
+		<figcaption id="system-note">{system.note}</figcaption>
+	</figure>
+</section>
+
+<style>
+	.service-section { margin-block: 0 var(--space-12); }
+	.service-section > p { line-height: var(--line-height-body); }
+	.service-section > h3 { margin: var(--space-6) 0 var(--space-3); }
+	.flow { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+	.flow li { display: flex; flex: 1; min-width: 0; position: relative; margin: 0; }
+	.flow li > span { width: 100%; padding: .65rem .75rem; border: 1px solid var(--color-border); background: var(--color-background); line-height: 1.5; overflow-wrap: anywhere; }
+	.flow li + li::before { content: ''; position: absolute; top: 50%; left: -1.5rem; width: 1.5rem; border-top: 1px solid var(--color-accent); }
+	.flow li + li::after { content: ''; position: absolute; top: calc(50% - 3px); left: -7px; width: 6px; height: 6px; border-top: 1px solid var(--color-accent); border-right: 1px solid var(--color-accent); transform: rotate(45deg); }
+	.service-screen { display: grid; gap: var(--space-3); margin: var(--space-6) 0 0; }
+	.service-screen img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); }
+	.service-screen.portrait { grid-template-columns: minmax(0, 17rem) minmax(0, 18rem); align-items: center; }
+	.service-screen.portrait img { width: 100%; }
+	figcaption { color: var(--color-text-secondary); font-size: var(--font-size-menu); line-height: 1.65; }
+	.system-diagram { margin: var(--space-5) 0 0; padding: var(--space-5); border: 1px solid var(--color-border); border-top: 2px solid var(--color-accent); background: var(--color-surface); }
+	.system-entry { width: fit-content; margin: 0; padding: .55rem .75rem; border: 1px solid var(--color-accent); background: var(--color-background); font-weight: var(--font-weight-semibold); }
+	.from-entry { margin-inline-start: .9rem; padding-inline-start: 1.15rem; border-inline-start: 1px solid var(--color-accent); }
+	.from-entry .system-lane { position: relative; }
+	.from-entry .system-lane::before { content: ''; position: absolute; inset-block-start: calc(var(--space-4) + .7em); inset-inline-start: -1.15rem; width: .9rem; border-block-start: 1px solid var(--color-accent); }
+	.system-lane { padding-block: var(--space-4); border-bottom: 1px solid var(--color-border); }
+	.system-lane h3 { margin: 0 0 var(--space-3); color: var(--color-text-secondary); font-size: var(--font-size-menu); }
+	.lane-outcome { margin: var(--space-3) 0 0; padding: .4rem .7rem; border-inline-start: 2px solid var(--color-accent); line-height: 1.55; font-size: var(--font-size-menu); }
+	.system-diagram figcaption { margin-top: var(--space-4); }
+	@media (max-width: 40rem) {
+		.flow { flex-direction: column; gap: 1rem; }
+		.flow li + li::before { top: -1rem; left: 1.1rem; width: 0; height: 1rem; border-top: 0; border-left: 1px solid var(--color-accent); }
+		.flow li + li::after { top: -7px; left: calc(1.1rem - 3px); transform: rotate(135deg); }
+		.service-screen.portrait { grid-template-columns: minmax(0, 17rem); }
+	}
+</style>

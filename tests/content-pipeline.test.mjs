@@ -94,6 +94,17 @@ test('fails on a missing body image before replacing existing output', (t) => {
 	assert.equal(fs.readFileSync(path.join(destination, 'previous.txt'), 'utf8'), 'previous output');
 });
 
+test('copies approved body videos and posters without exposing draft media', (t) => {
+	const { source, media, destination, post } = bodyImageFixture(t);
+	post('public.md', '<video poster="/content-media/poster.webp"><source src="/content-media/demo.mp4" type="video/mp4"></video>');
+	post('draft.md', '<video src="/content-media/draft.mp4"></video>', { draft: true });
+	for (const file of ['poster.webp', 'demo.mp4', 'draft.mp4']) fs.writeFileSync(path.join(media, file), file);
+	assert.deepEqual(prepareContent({ source, destination }), { published: 1, media: 2 });
+	assert.deepEqual(fs.readdirSync(path.join(destination, 'media')).sort(), ['demo.mp4', 'poster.webp']);
+	post('public.md', '<video src="/content-media/%2e%2e/demo.mp4"></video>');
+	assert.throws(() => prepareContent({ source, destination }), /unsafe body video path/);
+});
+
 test('rejects plain and encoded traversal in body image URLs', (t) => {
 	const { source, destination, post } = bodyImageFixture(t);
 	for (const unsafe of ['../secret.png', '%2e%2e/secret.png', 'folder%2fsecret.png', 'folder%5csecret.png']) {

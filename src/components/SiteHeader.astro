@@ -15,7 +15,7 @@ const fallbackLanguageHref = section && ['blog', 'portfolio', 'search'].includes
 const languageHref = explicitLanguageHref ?? fallbackLanguageHref;
 ---
 
-<header>
+<header class:list={{ 'blog-header': section === 'blog' }}>
 	<nav aria-label="Primary navigation">
 		<a class="wordmark" href={`${prefix}/`}>{SITE_TITLE}</a>
 		<div class="internal-links">
@@ -40,6 +40,14 @@ const languageHref = explicitLanguageHref ?? fallbackLanguageHref;
 </script>
 <style>
 	header { border-bottom: 1px solid var(--color-border); background: var(--color-background); }
+	.blog-header::after {
+		content: '';
+		display: block;
+		width: min(100% - (2 * var(--page-gutter)), var(--width-site));
+		height: 3px;
+		margin-inline: auto;
+		background: linear-gradient(105deg, var(--color-brand-infra) 20%, var(--color-brand-ai) 20% 40%, var(--color-brand-dev) 40% 60%, var(--color-brand-cs) 60% 80%, var(--color-brand-free) 80%);
+	}
 	nav { display: flex; align-items: center; width: min(100% - (2 * var(--page-gutter)), var(--width-site)); min-height: 4rem; margin-inline: auto; }
 	nav a { padding: var(--space-4) var(--space-3); color: var(--color-text-primary); text-decoration: none; }
 	.wordmark { padding-inline-start: 0; font-family: var(--font-family-wordmark); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-wide); }

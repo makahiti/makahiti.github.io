@@ -1,2 +1,16 @@
 @import './tokens.css';
 @import './base.css';
+
+:where([data-category='infra']) { --channel-color: var(--color-category-infra); }
+:where([data-category='ai']) { --channel-color: var(--color-category-ai); }
+:where([data-category='dev']) { --channel-color: var(--color-category-dev); }
+:where([data-category='cs']) { --channel-color: var(--color-category-cs); }
+:where([data-category='free']) { --channel-color: var(--color-category-free); }
+
+.blog-header ~ main.container-list > h1 {
+	font-size: clamp(2.5rem, 7vw, 4rem);
+	font-weight: var(--font-weight-bold);
+	line-height: var(--line-height-tight);
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}

@@ -40,47 +40,54 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 		<BaseHead title={title} description={description} image={heroImage} type="article" publishedTime={pubDate} modifiedTime={updatedDate} tags={tags} locale={lang} alternates={translationHref && !translationMissing ? { [lang]: Astro.url.pathname, [lang === 'en' ? 'ko' : 'en']: translationHref } : { [lang]: Astro.url.pathname }} />
 		<style>
 			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
+				width: 100%;
+				max-width: none;
 				margin: 0;
 			}
 			.hero-image {
 				width: 100%;
+				margin: 0 0 var(--space-8);
 			}
 			.hero-image img {
 				display: block;
-				margin: 0 auto;
+				width: 100%;
+				height: auto;
 			}
 			.prose {
-				width: var(--width-prose);
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
+				width: 100%;
+				max-width: var(--width-prose);
+				min-width: 0;
+				margin-inline: auto;
 				color: var(--color-text-primary);
 			}
 			.article-grid { width: min(calc(100% - 2 * var(--page-gutter)), var(--width-site)); margin: auto; }
 			.toc-desktop { display: none; }
 			.toc-mobile summary { cursor: pointer; font-weight: var(--font-weight-semibold); }
 			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
+				margin-bottom: var(--space-8);
+				padding-bottom: var(--space-6);
+				border-bottom: 1px solid var(--color-border);
 			}
+			.title::before { content: ''; display: block; width: 3.5rem; height: 3px; margin-bottom: var(--space-4); background: var(--channel-color, var(--color-accent)); transform: skewX(-15deg); }
 			.title h1 {
-				margin: 0 0 0.5em 0;
+				margin-bottom: var(--space-3);
+				font-size: var(--font-size-post-title);
+				font-weight: var(--font-weight-bold);
+				overflow-wrap: anywhere;
 			}
 			.date {
-				margin-bottom: 0.5em;
 				color: var(--color-text-secondary);
+				font-family: var(--font-family-code);
+				font-size: var(--font-size-meta);
 			}
 			.last-updated-on {
 				font-style: italic;
 			}
-			.post-meta, .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
-			.category { color: var(--color-accent); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
+			.post-meta, .tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+			.tags { margin-top: var(--space-2); }
+			.category { color: var(--channel-color, var(--color-accent)); font-family: var(--font-family-code); font-size: var(--font-size-meta); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
 			.tag { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
-			.reading-progress { position: fixed; inset: 0 0 auto; z-index: var(--z-overlay); width: 0; height: 3px; background: var(--color-accent); }
+			.reading-progress { position: fixed; inset: 0 0 auto; z-index: var(--z-overlay); width: 0; height: 3px; background: var(--channel-color, var(--color-accent)); }
 			.toc { margin-bottom: var(--space-8); padding: var(--space-4); border: 1px solid var(--color-border); }
 			.toc ol { margin: 0; }
 			.toc .depth-3 { margin-inline-start: var(--space-4); }
@@ -95,37 +102,31 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			.image-lightbox img { max-height: 80vh; }
 			.code-status { position: absolute; inset: auto auto var(--space-2) var(--space-2); }
 			@media (min-width: 64rem) {
-				.article-grid { display: grid; grid-template-columns: minmax(0, var(--width-prose)) 16rem; gap: var(--space-8); align-items: start; }
-				.prose { width: 100%; max-width: none; }
+				.article-grid.has-toc { display: grid; grid-template-columns: minmax(0, var(--width-prose)) 16rem; gap: var(--space-8); align-items: start; justify-content: center; }
 				.toc-mobile { display: none; }
 				.toc-desktop { display: block; position: sticky; top: var(--space-6); max-height: calc(100vh - var(--space-12)); overflow: auto; }
 			}
 		</style>
 	</head>
 
-	<body>
+	<body data-category={category}>
 		<div class="reading-progress" aria-hidden="true"></div>
 		<Header languageHref={translationHref} translationMissing={translationMissing} />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <img width="1020" height="510" src={`/content-media/${heroImage.replace(/^media\//, '')}`} alt={heroAlt} />}
-				</div>
-				<div class="article-grid"><div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
+				<div class:list={['article-grid', { 'has-toc': toc.length > 0 }]}><div class="prose">
+					<header class="title">
 						<h1>{title}</h1>
-						<div class="post-meta"><span class="category">{category}</span></div>
+						<div class="post-meta">
+							<span class="category">{category}</span>
+							<div class="date">
+								<FormattedDate date={pubDate} locale={lang} />
+								{updatedDate && <div class="last-updated-on">Last updated on <FormattedDate date={updatedDate} locale={lang} /></div>}
+							</div>
+						</div>
 						{tags.length > 0 && <div class="tags">{tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
-						<hr />
-					</div>
+					</header>
+					{heroImage && <figure class="hero-image"><img width="1020" height="510" src={`/content-media/${heroImage.replace(/^media\//, '')}`} alt={heroAlt} /></figure>}
 					{toc.length > 0 && <details class="toc toc-mobile"><summary>Contents</summary><ol>{toc.map((heading) => <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></details>}
 					<div class="article-body" data-pagefind-body>
 					<slot />
