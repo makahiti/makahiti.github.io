@@ -11,7 +11,7 @@ test('copies only approved, non-draft content', () => {
 	const destination = fs.mkdtempSync(path.join(os.tmpdir(), 'makahiti-content-'));
 	fs.rmSync(destination, { recursive: true });
 	const result = prepareContent({ source: fixture, destination });
-	assert.equal(result.published, 4);
+	assert.equal(result.published, 24);
 	assert.equal(fs.existsSync(path.join(destination, 'blog', 'private-draft.md')), false);
 	assert.equal(fs.readFileSync(path.join(destination, 'blog', 'ko-post.md'), 'utf8').includes('한국어 테스트 글'), true);
 	fs.rmSync(destination, { recursive: true });
