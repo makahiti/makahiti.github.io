@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
+import PostCover from './PostCover.astro';
 import { localePrefix, type SiteLocale } from '../config/site';
 
 interface Props { posts: CollectionEntry<'blog'>[]; locale?: SiteLocale; }
@@ -11,22 +12,20 @@ const basePath = `${localePrefix(locale)}/blog`;
 {posts.length === 0 ? <p>No published posts.</p> : (
 	<ul class="post-list">
 		{posts.map((post) => (
-			<li data-category={post.data.category} class:list={{ 'has-cover': post.data.cover }}>
-				{post.data.cover && (
-					<a class="post-cover" href={`${basePath}/${post.data.slug}/`} tabindex="-1" aria-hidden="true">
-						<img width="320" height="180" src={`/content-media/${post.data.cover.replace(/^media\//, '')}`} alt="" loading="lazy" />
-					</a>
-				)}
-				<div class="post-summary">
-					<div class="meta">
-						<a class="category" href={`${basePath}/category/${post.data.category}/`}>{post.data.category}</a>
-						<FormattedDate date={post.data.pubDate} locale={locale} />
+			<li data-category={post.data.category}>
+				<div class="meta">
+					<a class="category" href={`${basePath}/category/${post.data.category}/`}>{post.data.category}</a>
+					<FormattedDate date={post.data.pubDate} locale={locale} />
+				</div>
+				<div class="post-body">
+					<PostCover post={post} href={`${basePath}/${post.data.slug}/`} />
+					<div class="post-summary">
+						<h2><a class="post-title" href={`${basePath}/${post.data.slug}/`}>{post.data.title}</a></h2>
+						<p>{post.data.description}</p>
+						{post.data.tags.length > 0 && (
+							<div class="tags">{post.data.tags.map((tag) => <a href={`${basePath}/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}</div>
+						)}
 					</div>
-					<h2><a class="post-title" href={`${basePath}/${post.data.slug}/`}>{post.data.title}</a></h2>
-					<p>{post.data.description}</p>
-					{post.data.tags.length > 0 && (
-						<div class="tags">{post.data.tags.map((tag) => <a href={`${basePath}/tag/${encodeURIComponent(tag.toLocaleLowerCase('en-US').replace(/\s+/g, '-'))}/`}>#{tag}</a>)}</div>
-					)}
 				</div>
 			</li>
 		))}
@@ -35,20 +34,38 @@ const basePath = `${localePrefix(locale)}/blog`;
 
 <style>
 	.post-list { margin: 0; padding: 0; list-style: none; }
-	.post-list li { display: grid; gap: var(--space-5); align-items: start; margin: 0; padding-block: var(--space-6); border-bottom: 1px solid var(--color-border); }
+	.post-list li { margin: 0; padding-block: var(--space-5); border-bottom: 1px solid var(--color-border); }
 	.post-list li:first-child { padding-top: var(--space-2); }
-	.post-list .has-cover { grid-template-columns: minmax(0, 29%) minmax(0, 1fr); }
-	.post-cover { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); }
-	.post-cover img { width: 100%; height: 100%; object-fit: cover; }
+	.post-body:has(> :global(.post-cover)) { display: grid; grid-template-columns: minmax(0, 29%) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 	.post-summary { min-width: 0; }
-	h2 { margin-block: var(--space-2); }
+	h2 { margin-block: 0 var(--space-2); }
 	.post-title { color: var(--color-text-primary); text-decoration: none; overflow-wrap: anywhere; }
 	.post-title:hover { text-decoration: underline; }
 	.post-list p { margin-block: var(--space-2); color: var(--color-text-secondary); }
-	.meta, .tags { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-text-secondary); font-size: var(--font-size-meta); }
-	.meta { align-items: baseline; font-family: var(--font-family-code); }
-	.category { color: var(--channel-color, var(--color-accent)); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
-	.tags { margin-top: var(--space-2); }
+	.meta, .tags { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
+	.meta {
+		display: grid;
+		grid-template-columns: 4.25rem max-content minmax(0, 1fr);
+		gap: var(--space-3);
+		align-items: center;
+		margin-block-end: var(--space-3);
+		font-family: var(--font-family-code);
+		font-variant-numeric: tabular-nums;
+	}
+	.meta::after { content: ''; border-block-start: 1px solid var(--color-border); }
+	.category {
+		display: inline-grid;
+		place-items: center;
+		min-height: 24px;
+		border: 1px solid var(--color-border);
+		border-inline-start: 2px solid var(--channel-color, var(--color-accent));
+		color: var(--channel-color, var(--color-accent));
+		font-weight: var(--font-weight-semibold);
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+	.category:hover { text-decoration: underline; }
+	.tags { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
 	.tags a { color: var(--color-text-secondary); text-decoration: none; }
-	@media (max-width: 40rem) { .post-list .has-cover { gap: var(--space-3); } }
+	@media (max-width: 40rem) { .post-body:has(> :global(.post-cover)) { gap: var(--space-3); } }
 </style>

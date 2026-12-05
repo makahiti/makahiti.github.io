@@ -1,0 +1,142 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { SiteLocale } from '../config/site';
+import { projectPath } from '../utils/content';
+
+interface Props { locale: SiteLocale; projects: CollectionEntry<'projects'>[]; }
+const { locale, projects } = Astro.props;
+const isEnglish = locale === 'en';
+const slides = projects.toSorted((a, b) =>
+	Number(b.data.featured) - Number(a.data.featured) ||
+	(a.data.featuredOrder ?? Number.MAX_SAFE_INTEGER) - (b.data.featuredOrder ?? Number.MAX_SAFE_INTEGER) ||
+	b.data.startDate.valueOf() - a.data.startDate.valueOf() || a.data.slug.localeCompare(b.data.slug),
+);
+---
+
+<section id="projects" class="portfolio-section" aria-labelledby="projects-title" data-project-carousel>
+	<header class="section-heading">
+		<h2 id="projects-title">{isEnglish ? 'Projects' : '프로젝트'}</h2>
+		{slides.length > 1 && (
+			<div class="carousel-controls" data-carousel-controls hidden>
+				<span class="slide-count" data-slide-count aria-live="polite">1 / {slides.length}</span>
+				<button type="button" data-previous aria-label={isEnglish ? 'Previous project' : '이전 프로젝트'} aria-controls="project-slides">
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
+				<button type="button" data-next aria-label={isEnglish ? 'Next project' : '다음 프로젝트'} aria-controls="project-slides">
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
+			</div>
+		)}
+	</header>
+	{slides.length ? (
+		<ul id="project-slides" class="project-slides" tabindex={slides.length > 1 ? 0 : undefined}>
+			{slides.map(({ data }, index) => {
+				const screen = data.service?.screen;
+				const cover = data.cover ?? screen?.image;
+				const href = projectPath(locale, data.slug);
+				return (
+					<li class:list={['project-slide', { 'slide-with-cover': cover }]}>
+						{cover && <div class="project-monitor">
+							<a class="project-cover crt-texture" href={href} tabindex="-1" aria-hidden="true">
+								<img width="960" height="540" src={`/content-media/${cover.replace(/^media\//, '')}`} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+							</a>
+						</div>}
+						<div class="project-copy">
+							<h3>{data.title}</h3>
+							<p>{data.description}</p>
+							<p class="project-role">{isEnglish ? 'Role' : '역할'} <span>{data.role}</span></p>
+							<a class="project-link" href={href} aria-label={`${data.title} ${isEnglish ? 'project details' : '프로젝트 보기'}`}>{isEnglish ? 'View project' : '프로젝트 보기'} <span aria-hidden="true">→</span></a>
+						</div>
+					</li>
+				);
+			})}
+		</ul>
+	) : <p>{isEnglish ? 'There are no published projects yet.' : '아직 공개된 프로젝트가 없습니다.'}</p>}
+</section>
+
+<script>
+	for (const carousel of document.querySelectorAll('[data-project-carousel]')) {
+		const track = carousel.querySelector<HTMLElement>('.project-slides');
+		const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]');
+		const previous = controls?.querySelector<HTMLButtonElement>('[data-previous]');
+		const next = controls?.querySelector<HTMLButtonElement>('[data-next]');
+		const count = controls?.querySelector<HTMLElement>('[data-slide-count]');
+		if (!track || !controls || !previous || !next || !count) continue;
+
+		const total = track.children.length;
+		const currentIndex = () => Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
+		const syncControls = () => {
+			const index = currentIndex();
+			const position = `${index + 1} / ${total}`;
+			if (count.textContent !== position) count.textContent = position;
+			previous.setAttribute('aria-disabled', String(index === 0));
+			next.setAttribute('aria-disabled', String(index === total - 1));
+		};
+		const move = (delta: number) => {
+			const index = currentIndex() + delta;
+			if (index >= 0 && index < total) track.scrollTo({ left: index * track.clientWidth });
+		};
+
+		controls.hidden = false;
+		syncControls();
+		previous.addEventListener('click', () => move(-1));
+		next.addEventListener('click', () => move(1));
+		track.addEventListener('scroll', syncControls, { passive: true });
+		track.addEventListener('keydown', (event) => {
+			if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+			event.preventDefault();
+			move(event.key === 'ArrowLeft' ? -1 : 1);
+		});
+		new ResizeObserver(syncControls).observe(track);
+	}
+</script>
+
+<style>
+	.carousel-controls { display: flex; align-items: center; gap: var(--space-2); }
+	.carousel-controls[hidden] { display: none; }
+	.slide-count { margin-inline-end: var(--space-2); color: var(--color-text-secondary); font: var(--font-size-meta) var(--font-family-code); font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.carousel-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; }
+	.carousel-controls button[aria-disabled='true'] { opacity: .45; }
+	.carousel-controls button:not([aria-disabled='true']):hover { color: var(--color-accent); border-color: currentColor; }
+	.project-slides {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-border) transparent;
+	}
+	@media (prefers-reduced-motion: no-preference) { .project-slides { scroll-behavior: smooth; } }
+	.project-slide { display: grid; align-content: start; min-width: 0; margin: 0; padding: .125rem .125rem var(--space-4); scroll-snap-align: start; }
+	.slide-with-cover { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(1.25rem, 4vw, 3rem); }
+	.project-monitor {
+		padding: clamp(.375rem, 1vw, .75rem);
+		border: 1px solid #3b332f;
+		border-radius: .6rem;
+		background: linear-gradient(155deg, #201916, #0c0909);
+		box-shadow: inset 0 0 0 1px #0a0908, 0 0 0 1px rgb(0 220 235 / 10%);
+	}
+	.project-cover {
+		display: block;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border: 1px solid rgb(0 220 235 / 27%);
+		border-radius: .35rem;
+		background: #080808;
+	}
+	.project-cover img { width: 100%; height: 100%; object-fit: contain; }
+	.project-cover.crt-texture::after { z-index: 1; opacity: .18; }
+	.project-copy { min-width: 0; max-width: 40rem; }
+	.project-copy h3 { margin-block: 0 var(--space-3); font-size: clamp(1.5rem, 3.4vw, 2.6rem); overflow-wrap: anywhere; }
+	.project-copy p { margin-bottom: var(--space-3); color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: anywhere; }
+	.project-role { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-family: var(--font-family-code); font-size: var(--font-size-meta); }
+	.project-role span { padding-inline-start: .75rem; border-inline-start: 1px solid var(--color-accent); color: var(--color-text-primary); }
+	.project-link { display: inline-flex; gap: var(--space-3); align-items: center; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-accent); color: var(--color-text-primary); font-size: var(--font-size-menu); text-decoration: none; }
+	.project-link:hover, .project-link span { color: var(--color-accent); }
+	@media (max-width: 43rem) { .slide-with-cover { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 26rem) { .slide-count { margin-inline-end: 0; } }
+</style>

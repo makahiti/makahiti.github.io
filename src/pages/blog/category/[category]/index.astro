@@ -15,5 +15,5 @@ const { category, posts } = Astro.props;
 ---
 
 <html lang="ko"><head><BaseHead title={`${category} posts`} description={`${category} category posts`} /></head><body>
-	<Header /><main class="container-list"><h1>{category.toUpperCase()}</h1><CategoryNav locale="ko" current={category} /><PostList posts={posts} locale="ko" /></main><Footer />
+	<Header /><main class="container-list"><h1 data-category={category}>{category.toUpperCase()}</h1><CategoryNav locale="ko" current={category} /><PostList posts={posts} locale="ko" /></main><Footer />
 </body></html>

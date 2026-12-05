@@ -7,12 +7,45 @@
 :where([data-category='cs']) { --channel-color: var(--color-category-cs); }
 :where([data-category='free']) { --channel-color: var(--color-category-free); }
 
+:is(.blog-header ~ main.container-list > h1, .crt-texture) {
+	position: relative;
+	isolation: isolate;
+}
+
+:is(.blog-header ~ main.container-list > h1, .crt-texture)::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 48%) 2px 3px),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23noise)'/%3E%3C/svg%3E");
+	background-size: auto, 128px 128px;
+	opacity: .24;
+}
+
+.blog-header ~ main.container-list > h1,
+.category-nav.crt-texture {
+	background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)), var(--color-surface) 72%);
+}
+
 .blog-header ~ main.container-list > h1 {
+	--resting-signal-shadow: 0 0 5px color-mix(in srgb, var(--color-text-primary) 52%, transparent),
+		.8px 0 2px color-mix(in srgb, var(--color-accent) 50%, transparent);
+	padding: var(--space-4) var(--space-5);
+	border: 1px solid var(--color-border);
 	font-size: clamp(2.5rem, 7vw, 4rem);
 	font-weight: var(--font-weight-bold);
 	line-height: var(--line-height-tight);
+	text-shadow: var(--resting-signal-shadow);
 	text-transform: uppercase;
 	overflow-wrap: anywhere;
+}
+
+.blog-header ~ main.container-list > h1:has(+ .category-nav) {
+	margin-block-end: 0;
+	border-block-start: 2px solid var(--channel-color, var(--color-accent));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -33,6 +66,6 @@
 }
 
 @keyframes heading-signal {
-	0%, 36%, 39%, 75%, 100% { text-shadow: none; }
+	0%, 36%, 39%, 75%, 100% { text-shadow: var(--resting-signal-shadow, none); }
 	35%, 38%, 74% { text-shadow: var(--signal-shadow, 1.5px 0 rgb(0 220 235 / 60%), -1.5px 0 rgb(255 72 155 / 55%)); }
 }
