@@ -52,6 +52,37 @@ const projects = defineCollection({
 			demo: z.url().optional(),
 			cover: z.string().optional(),
 			gallery: z.array(z.string()).default([]),
+			overview: z.object({
+				decision: z.string().min(1),
+				result: z.string().min(1),
+				story: z.object({
+					team: z.string().min(1),
+					scope: z.string().min(1),
+					problem: z.string().min(1),
+					galleryHeading: z.string().min(1).optional(),
+				}).optional(),
+				detailPreviews: z.object({
+					contribution: z.string().min(1),
+					technology: z.string().min(1),
+					results: z.string().min(1),
+				}).optional(),
+				diagram: z.object({
+					image: z.string().startsWith('media/'),
+					mobile: z.string().startsWith('media/').optional(),
+					alt: z.string().min(1),
+					width: z.number().int().positive(),
+					height: z.number().int().positive(),
+				}),
+			}).optional(),
+			serviceGallery: z.object({
+				portrait: z.boolean().default(false),
+				screens: z.array(z.object({
+					image: z.string().startsWith('media/'),
+					title: z.string().min(1),
+					alt: z.string().min(1),
+					caption: z.string().min(1),
+				})).min(2),
+			}).optional(),
 			service: z.object({
 				purpose: z.string(),
 				journey: z.array(z.string()).min(2),
@@ -86,6 +117,13 @@ const projects = defineCollection({
 				action: z.string(),
 				result: z.string(),
 				evidence: z.array(z.string()).default([]),
+				navigation: z.object({ id: z.string(), label: z.string() }).optional(),
+				comparison: z.object({
+					caption: z.string(),
+					columns: z.array(z.string()).min(2),
+					rows: z.array(z.array(z.string())).min(1),
+				}).refine(({ columns, rows }) => rows.every((row) => row.length === columns.length), { message: 'Comparison rows must match the columns.' }).optional(),
+				figure: z.object({ image: z.string(), alt: z.string(), caption: z.string() }).optional(),
 			})).default([]),
 			featured: z.boolean().default(false),
 			featuredOrder: z.number().int().positive().optional(),

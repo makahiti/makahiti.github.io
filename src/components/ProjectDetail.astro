@@ -1,91 +1,293 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ProjectService from './ProjectService.astro';
+import ProjectScreenGallery from './ProjectScreenGallery.astro';
 
 interface Props { project: CollectionEntry<'projects'>; }
 
 const { project } = Astro.props;
 const { data } = project;
+const { overview } = data;
+const story = overview?.story;
+const diagram = !story ? overview?.diagram : undefined;
+const DetailWrapper = overview ? 'details' : 'div';
 const isEnglish = data.lang === 'en';
 const dateLocale = isEnglish ? 'en-US' : 'ko-KR';
 const period = `${data.startDate.toLocaleDateString(dateLocale)} – ${data.endDate?.toLocaleDateString(dateLocale) ?? (isEnglish ? 'Present' : '진행 중')}`;
 const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '')}`;
 const featuredCase = data.caseStudies.find((item) => item.featured);
 const otherCases = data.caseStudies.filter((item) => item !== featuredCase);
+const listingCases = overview && featuredCase ? [featuredCase, ...otherCases] : otherCases;
+const hasResults = data.metrics.length > 0 || data.achievements.length > 0;
+const ResultsWrapper = story ? 'section' : overview && hasResults ? 'details' : 'div';
+const AchievementsWrapper = story ? 'details' : 'section';
 ---
 
-<article class="project-detail">
-	<header class="project-header">
+<article class:list={['project-detail', { 'project-story': story }]}>
+	<header class:list={['project-header', { 'with-overview': overview }]}>
 		<div class="brand-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 		<h1>{data.title}</h1>
-		<p class="project-summary">{data.description}</p>
+		{story && <div class="story-role">
+			<p>{story.team} · {data.role}</p>
+			<p>{story.scope}</p>
+		</div>}
+		{story && data.ownership && <details class="project-more story-ownership" id="story-contribution">
+			<summary><span>직접 맡은 일과 팀의 작업</span><span class="toggle-preview">직접 맡은 구현과 팀원이 맡은 기능을 확인할 수 있습니다.</span></summary>
+			{period && <p class="story-period">{period}</p>}
+			<div class="ownership">
+				<div>
+					<section><h3>직접 담당</h3><ul>{data.ownership.owned.map(item => <li>{item}</li>)}</ul></section>
+					<section><h3>협업·팀 영역</h3><ul>{data.ownership.collaborated.map(item => <li>{item}</li>)}</ul></section>
+				</div>
+			</div>
+		</details>}
+		{!story && <p class="project-summary">{data.description}</p>}
 	</header>
 
-	{data.service && <ProjectService service={data.service} isEnglish={isEnglish} />}
+	{story && data.serviceGallery && <div class="story-gallery" id="story-gallery">
+		<ProjectScreenGallery gallery={data.serviceGallery} thumbnails heading={story.galleryHeading ?? '실제 앱 이용 흐름'} />
+	</div>}
 
-	<div class="project-overview">
-		<dl class="project-facts">
-			<div><dt>{isEnglish ? 'Role' : '역할'}</dt><dd>{data.role}</dd></div>
-			{period && <div><dt>{isEnglish ? 'Period' : '기간'}</dt><dd>{period}</dd></div>}
-			<div><dt>{isEnglish ? 'Project' : '프로젝트'}</dt><dd>{data.type} · {data.status}</dd></div>
-		</dl>
-		<section class="project-stack" aria-labelledby="project-stack-title">
-			<h2 id="project-stack-title">{isEnglish ? 'Technology' : '기술 스택'}</h2>
-			<ul>{data.techStack.map((technology) => <li>{technology}</li>)}</ul>
-		</section>
-	</div>
-
-	{(data.github || data.demo) && <nav class="project-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
+	{story && (data.github || data.demo) && <nav class="project-links story-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
 		{data.github && <a href={data.github}>GitHub <span aria-hidden="true">↗</span></a>}
 		{data.demo && <a href={data.demo}>{isEnglish ? 'Live demo' : '데모'} <span aria-hidden="true">↗</span></a>}
 	</nav>}
 
-	{!data.service && data.architectureSteps?.length ? <section class="architecture-overview" aria-labelledby="architecture-overview-title">
-		<h2 id="architecture-overview-title">{isEnglish ? 'System flow' : '시스템 흐름'}</h2>
-		<ol>{data.architectureSteps.map((step) => <li><strong>{step.name}</strong><span>{step.detail}</span></li>)}</ol>
-	</section> : null}
-
-	{data.ownership ? <section class="ownership" aria-labelledby="ownership-title">
-		<h2 id="ownership-title">{isEnglish ? 'Ownership' : '기여 범위'}</h2>
-		<div><section><h3>{isEnglish ? 'Owned' : '직접 담당'}</h3><ul>{data.ownership.owned.map((item) => <li>{item}</li>)}</ul></section><section><h3>{isEnglish ? 'Collaborated' : '협업·팀 영역'}</h3><ul>{data.ownership.collaborated.map((item) => <li>{item}</li>)}</ul></section></div>
-	</section> : null}
-
-	{!data.service && data.cover && <figure class="project-hero-frame"><img class="project-hero" width="960" height="540" src={mediaPath(data.cover)} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} loading="lazy" /></figure>}
-
-	<div class="project-body"><slot /></div>
-
-	{data.metrics?.length ? <section class:list={['project-metrics', `metrics-${data.metrics.length}`]} aria-label={isEnglish ? 'Key metrics' : '핵심 수치'}>
-		{data.metrics.map((metric) => <div><strong>{metric.value}</strong><span>{metric.label}</span>{metric.note && <small>{metric.note}</small>}</div>)}
-	</section> : null}
-
-	{(featuredCase || otherCases.length > 0) && <section class="case-studies" aria-labelledby="case-studies-title">
-		<h2 id="case-studies-title">{isEnglish ? 'Engineering records' : '트러블슈팅과 작업 기록'}</h2>
-		{featuredCase && <section class="featured-case" aria-labelledby="featured-case-title">
-			<h3 id="featured-case-title">{featuredCase.title}</h3>
-			<dl>
-				<div><dt>{isEnglish ? 'Problem' : '문제'}</dt><dd>{featuredCase.problem}</dd></div>
-				<div><dt>{isEnglish ? 'Decision' : '내 결정'}</dt><dd>{featuredCase.action}</dd></div>
-				<div><dt>{isEnglish ? 'Result' : '검증 결과'}</dt><dd>{featuredCase.result}</dd></div>
-			</dl>
-		</section>}
-		<div class="case-study-list">{otherCases.map((item, index) => <details>
-			<summary><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{item.title}</strong><small>{item.summary}</small></span><i aria-hidden="true"></i></summary>
-			<div class="case-study-body">
-				<div><h3>{isEnglish ? 'Problem' : '상황·원인'}</h3><p>{item.problem}</p></div>
-				<div><h3>{isEnglish ? 'Action' : '판단·조치'}</h3><p>{item.action}</p></div>
-				<div><h3>{isEnglish ? 'Result' : '검증 결과'}</h3><p>{item.result}</p></div>
-				{item.evidence.length ? <ul class="case-evidence">{item.evidence.map((evidence) => <li>{evidence}</li>)}</ul> : null}
-			</div>
-		</details>)}</div>
+	{story && overview && <section class="story-introduction" aria-label="개발 배경과 기술 선택">
+		<h2 id="story-goal">목표</h2>
+		<p>{story.problem}</p>
+		<h2 id="story-design">설계</h2>
+		<p>{overview.decision}</p>
 	</section>}
 
-	{!data.service && data.architecture && <section class="detail-section"><h2>{isEnglish ? 'Architecture' : '아키텍처'}</h2><p>{data.architecture}</p></section>}
-	{!data.service && data.technicalChallenges?.length ? <section class="detail-section"><h2>{isEnglish ? 'Technical challenges' : '기술적 도전'}</h2><ul>{data.technicalChallenges.map((item) => <li>{item}</li>)}</ul></section> : null}
-	{!data.service && data.solutions?.length ? <section class="detail-section"><h2>{isEnglish ? 'Solutions' : '해결 방법'}</h2><ul>{data.solutions.map((item) => <li>{item}</li>)}</ul></section> : null}
-	{data.achievements?.length ? <section class="detail-section"><h2>{isEnglish ? 'Achievements' : '성과'}</h2><ul>{data.achievements.map((item) => <li>{item}</li>)}</ul></section> : null}
-	{data.retrospective && <section class="detail-section"><h2>{isEnglish ? 'Retrospective' : '회고'}</h2><p>{data.retrospective}</p></section>}
-	{data.relatedPosts?.length ? <section class="detail-section"><h2>{isEnglish ? 'Related posts' : '관련 글'}</h2><ul>{data.relatedPosts.map((post) => <li><a href={post}>{post}</a></li>)}</ul></section> : null}
+	{overview && !story && <section class="project-lead-panel">
+		<dl class="project-lead">
+			<div><dt>{isEnglish ? 'My decision' : '내 결정'}</dt><dd>{overview.decision}</dd></div>
+			<div><dt>{isEnglish ? 'Verified result' : '확인한 결과'}</dt><dd>{overview.result}</dd></div>
+		</dl>
+	</section>}
+
+	{diagram && <figure class="project-lead-diagram">
+		<picture>
+			{diagram.mobile && <source media="(max-width: 40rem)" srcset={mediaPath(diagram.mobile)} />}
+			<img src={mediaPath(diagram.image)} alt={diagram.alt} width={diagram.width} height={diagram.height} />
+		</picture>
+	</figure>}
+
+	{!story && data.serviceGallery && <ProjectScreenGallery gallery={data.serviceGallery} thumbnails />}
+
+	{overview && <section class="implementation-topics" aria-labelledby="implementation-title">
+		{story ? <div class="project-section-toolbar">
+			<h2 id="implementation-title">구현</h2>
+			<details class="project-section-menu" data-implementation-index hidden>
+				<summary><span class="project-section-menu-icon" aria-hidden="true"></span>구현 목차</summary>
+				<nav aria-label="구현 목차"><ul></ul></nav>
+			</details>
+		</div> : <h2 id="implementation-title">{isEnglish ? 'Implementation and screens' : '구현과 화면'}</h2>}
+		<div class="project-body"><slot /></div>
+	</section>}
+	{!overview && data.service && <ProjectService service={data.service} isEnglish={isEnglish} />}
+
+	{!story && <DetailWrapper class:list={[{ 'project-more': overview }]} id="contribution">
+		{overview && <summary><span>{isEnglish ? 'Role and contribution' : '담당 역할과 기여 범위'}</span>{overview.detailPreviews?.contribution && <span class="toggle-preview">{overview.detailPreviews.contribution}</span>}</summary>}
+
+		<div class:list={['project-overview', { 'role-overview': overview }]}>
+			<dl class="project-facts">
+				<div><dt>{isEnglish ? 'Role' : '역할'}</dt><dd>{data.role}</dd></div>
+				{period && <div><dt>{isEnglish ? 'Period' : '기간'}</dt><dd>{period}</dd></div>}
+				<div><dt>{isEnglish ? 'Project' : '프로젝트'}</dt><dd>{data.type} · {data.status}</dd></div>
+			</dl>
+			{!overview && <section class="project-stack" aria-labelledby="project-stack-title">
+				<h2 id="project-stack-title">{isEnglish ? 'Technology' : '기술 스택'}</h2>
+				<ul>{data.techStack.map((technology) => <li>{technology}</li>)}</ul>
+			</section>}
+		</div>
+
+		{(data.github || data.demo) && <nav class="project-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
+			{data.github && <a href={data.github}>GitHub <span aria-hidden="true">↗</span></a>}
+			{data.demo && <a href={data.demo}>{isEnglish ? 'Live demo' : '데모'} <span aria-hidden="true">↗</span></a>}
+		</nav>}
+
+		{!overview && !data.service && data.architectureSteps?.length ? <section class="architecture-overview" aria-labelledby="architecture-overview-title">
+			<h2 id="architecture-overview-title">{isEnglish ? 'System flow' : '시스템 흐름'}</h2>
+			<ol>{data.architectureSteps.map((step) => <li><strong>{step.name}</strong><span>{step.detail}</span></li>)}</ol>
+		</section> : null}
+
+		{data.ownership ? <section class="ownership" aria-labelledby="ownership-title">
+			<h2 id="ownership-title">{isEnglish ? 'Ownership' : '기여 범위'}</h2>
+			<div><section><h3>{isEnglish ? 'Owned' : '직접 담당'}</h3><ul>{data.ownership.owned.map((item) => <li>{item}</li>)}</ul></section><section><h3>{isEnglish ? 'Collaborated' : '협업·팀 영역'}</h3><ul>{data.ownership.collaborated.map((item) => <li>{item}</li>)}</ul></section></div>
+		</section> : null}
+
+	</DetailWrapper>}
+	{!story && overview && data.techStack.length > 0 && <details class="project-more project-stack" id="technology">
+		<summary><span>{isEnglish ? 'Technology' : '기술 스택'}</span>{overview.detailPreviews?.technology && <span class="toggle-preview">{overview.detailPreviews.technology}</span>}</summary>
+		<ul>{data.techStack.map((technology) => <li>{technology}</li>)}</ul>
+	</details>}
+
+	{!overview && !data.service && data.cover && <figure class="project-hero-frame"><img class="project-hero" width="960" height="540" src={mediaPath(data.cover)} alt={`${data.title} ${isEnglish ? 'cover' : '대표 이미지'}`} loading="lazy" /></figure>}
+
+	{!overview && <div class="project-body"><slot /></div>}
+
+	<ResultsWrapper class:list={[{ 'project-more': !story && overview && hasResults, 'story-results': story }]} id="results">
+		{story && <h2>성과와 수치</h2>}
+		{overview && !story && hasResults && <summary><span>{isEnglish ? 'Results and metrics' : '성과와 수치'}</span>{overview.detailPreviews?.results && <span class="toggle-preview">{overview.detailPreviews.results}</span>}</summary>}
+		{data.metrics?.length ? <section class:list={['project-metrics', `metrics-${data.metrics.length}`]} aria-label={isEnglish ? 'Key metrics' : '핵심 수치'}>
+			{data.metrics.map((metric) => <div><strong>{metric.value}</strong><span>{metric.label}</span>{metric.note && <small>{metric.note}</small>}</div>)}
+		</section> : null}
+		{data.achievements?.length ? <AchievementsWrapper id={story ? "story-result-conditions" : undefined} class:list={['detail-section', { 'project-more': story }]}>
+			{story ? <summary>성과를 확인한 조건</summary> : <h2>{isEnglish ? 'Achievements' : '성과'}</h2>}
+			<ul>{data.achievements.map((item) => <li>{item}</li>)}</ul>
+		</AchievementsWrapper> : null}
+	</ResultsWrapper>
+
+		{(featuredCase || otherCases.length > 0) && <section class="case-studies" aria-labelledby="case-studies-title">
+			{story ? <div class="project-section-toolbar">
+				<h2 id="case-studies-title">트러블슈팅과 작업 기록</h2>
+				{listingCases.some((item) => item.navigation) && <details class="project-section-menu">
+					<summary><span class="project-section-menu-icon" aria-hidden="true"></span>사례 목차</summary>
+					<nav aria-label="사례 목차">
+						<ul>{listingCases.map((item) => item.navigation && <li>
+							<a href={`#${item.navigation.id}`}>{item.title}</a>
+						</li>)}</ul>
+					</nav>
+				</details>}
+			</div> : <h2 id="case-studies-title">{isEnglish ? 'Engineering records' : '트러블슈팅과 작업 기록'}</h2>}
+			{!overview && featuredCase && <section class="featured-case" aria-labelledby="featured-case-title">
+				<h3 id="featured-case-title">{featuredCase.title}</h3>
+				<dl>
+					<div><dt>{isEnglish ? 'Problem' : '문제'}</dt><dd>{featuredCase.problem}</dd></div>
+					<div><dt>{isEnglish ? 'Decision' : '내 결정'}</dt><dd>{featuredCase.action}</dd></div>
+					<div><dt>{isEnglish ? 'Result' : '검증 결과'}</dt><dd>{featuredCase.result}</dd></div>
+				</dl>
+			</section>}
+			<div class="case-study-list">{listingCases.map((item, index) => <details id={item.navigation?.id}>
+				<summary><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{item.title}</strong><small>{item.summary}</small></span><i aria-hidden="true"></i></summary>
+				<div class="case-study-body">
+					{item.comparison && <table class="case-comparison">
+						<caption>{item.comparison.caption}</caption>
+						<thead><tr>{item.comparison.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+						<tbody>{item.comparison.rows.map(([label, ...values]) => <tr>
+							<th scope="row">{label}</th>{values.map((value) => <td>{value}</td>)}
+						</tr>)}</tbody>
+					</table>}
+					{item.figure && <figure class="case-figure">
+						<a href={mediaPath(item.figure.image)} aria-label={item.figure.alt + " 확대"}>
+							<img src={mediaPath(item.figure.image)} alt={item.figure.alt} loading="lazy" />
+						</a>
+						<figcaption>{item.figure.caption}</figcaption>
+					</figure>}
+					<div><h3>{isEnglish ? 'Problem' : '상황·원인'}</h3><p>{item.problem}</p></div>
+					<div><h3>{isEnglish ? 'Action' : '판단·조치'}</h3><p>{item.action}</p></div>
+					<div><h3>{isEnglish ? 'Result' : '검증 결과'}</h3><p>{item.result}</p></div>
+					{item.evidence.length ? <ul class="case-evidence">{item.evidence.map((evidence) => <li>{evidence}</li>)}</ul> : null}
+				</div>
+			</details>)}</div>
+		</section>}
+
+		{!overview && !data.service && data.architecture && <section class="detail-section"><h2>{isEnglish ? 'Architecture' : '아키텍처'}</h2><p>{data.architecture}</p></section>}
+		{!overview && !data.service && data.technicalChallenges?.length ? <section class="detail-section"><h2>{isEnglish ? 'Technical challenges' : '기술적 도전'}</h2><ul>{data.technicalChallenges.map((item) => <li>{item}</li>)}</ul></section> : null}
+		{!overview && !data.service && data.solutions?.length ? <section class="detail-section"><h2>{isEnglish ? 'Solutions' : '해결 방법'}</h2><ul>{data.solutions.map((item) => <li>{item}</li>)}</ul></section> : null}
+		{data.retrospective && <section class="detail-section"><h2>{isEnglish ? 'Retrospective' : '회고'}</h2><p>{data.retrospective}</p></section>}
+		{data.relatedPosts?.length ? <section class="detail-section"><h2>{isEnglish ? 'Related posts' : '관련 글'}</h2><ul>{data.relatedPosts.map((post) => <li><a href={post}>{post}</a></li>)}</ul></section> : null}
+	{story && data.techStack.length > 0 && <section class="project-stack story-technology" id="technology" aria-labelledby="project-stack-title">
+		<h2 id="project-stack-title">기술 스택</h2>
+		<ul>{data.techStack.map((technology) => <li>{technology}</li>)}</ul>
+	</section>}
 </article>
+
+<script>
+	for (const story of document.querySelectorAll<HTMLElement>('.project-story')) {
+		const revealTarget = (hash: string, focus = false) => {
+			if (!hash.startsWith('#')) return;
+			const target = document.getElementById(hash.slice(1));
+			if (!target || !story.contains(target)) return;
+			if (target instanceof HTMLDetailsElement) target.open = true;
+			if (focus) {
+				const heading = target.querySelector<HTMLElement>(':scope > summary, :scope > h3');
+				if (heading) {
+					if (heading.tagName !== 'SUMMARY') heading.tabIndex = -1;
+					heading.focus({ preventScroll: true });
+				}
+			}
+		};
+		revealTarget(location.hash);
+		window.addEventListener('hashchange', () => revealTarget(location.hash));
+
+		for (const toolbar of story.querySelectorAll<HTMLElement>('.project-section-toolbar')) {
+			const menu = toolbar.querySelector<HTMLDetailsElement>('.project-section-menu');
+			const menuButton = menu?.querySelector('summary');
+			if (!menu || !menuButton) continue;
+
+			if (menu.hasAttribute('data-implementation-index')) {
+				const list = menu.querySelector('ul');
+				const body = toolbar.parentElement?.querySelector('.project-body');
+				if (!list || !body) continue;
+				for (const section of body.querySelectorAll<HTMLElement>(':scope > section[id], :scope > details[id]')) {
+					const heading = section.querySelector(':scope > h3, :scope > summary > span:first-child, :scope > summary');
+					const label = (heading?.querySelector(':scope > span:first-child') ?? heading)?.textContent?.trim();
+					if (!label) continue;
+					const item = document.createElement('li');
+					const link = document.createElement('a');
+					link.href = '#' + section.id;
+					link.textContent = label;
+					item.append(link);
+					list.append(item);
+				}
+				menu.hidden = list.childElementCount === 0;
+			}
+
+			const entries = [...menu.querySelectorAll<HTMLAnchorElement>('a')].flatMap((link) => {
+				const section = document.getElementById(link.hash.slice(1));
+				return section ? [{ link, section }] : [];
+			});
+			let current: HTMLAnchorElement | undefined;
+			const markCurrent = (link: HTMLAnchorElement | undefined) => {
+				if (current === link) return;
+				current?.removeAttribute('aria-current');
+				link?.setAttribute('aria-current', 'location');
+				current = link;
+			};
+			let pending = false;
+			const syncCurrent = () => {
+				if (pending) return;
+				pending = true;
+				requestAnimationFrame(() => {
+					const readingLine = toolbar.getBoundingClientRect().bottom + 24;
+					let active: HTMLAnchorElement | undefined;
+					for (const { link, section } of entries) {
+						if (section.getBoundingClientRect().top > readingLine) break;
+						active = link;
+					}
+					markCurrent(active);
+					pending = false;
+				});
+			};
+			for (const { link } of entries) {
+				link.addEventListener('click', (event) => {
+					if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+					menu.open = false;
+					revealTarget(link.hash, true);
+					markCurrent(link);
+				});
+			}
+
+			menu.addEventListener('toggle', () => {
+				if (menu.open) syncCurrent();
+			});
+			menu.addEventListener('keydown', (event) => {
+				if (event.key !== 'Escape' || !menu.open) return;
+				menu.open = false;
+				menuButton.focus();
+			});
+			document.addEventListener('pointerdown', (event) => {
+				if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+			});
+			window.addEventListener('scroll', syncCurrent, { passive: true });
+			window.addEventListener('resize', syncCurrent);
+			syncCurrent();
+		}
+	}
+</script>
 
 <style>
 	.project-detail { min-width: 0; }
@@ -100,6 +302,56 @@ const otherCases = data.caseStudies.filter((item) => item !== featuredCase);
 	.brand-stripe span:nth-child(5) { background: var(--color-brand-free); }
 	.project-header h1 { margin-bottom: var(--space-4); font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -0.035em; }
 	.project-summary { margin: 0; color: var(--color-text-secondary); font-size: clamp(1.0625rem, 2vw, 1.25rem); line-height: 1.7; }
+	.project-header.with-overview { max-width: none; margin-bottom: var(--space-4); }
+	.project-lead-panel { margin-bottom: var(--space-5); scroll-margin-top: 2rem; }
+	.story-role { border-inline-start: 2px solid var(--color-accent); padding-inline-start: .9rem; }
+	.story-role p { margin: 0; font-size: var(--font-size-heading-3); line-height: 1.5; font-weight: var(--font-weight-semibold); word-break: keep-all; overflow-wrap: anywhere; }
+	.story-role p:first-child { color: var(--color-accent); font-size: calc(var(--font-size-heading-3) + .0625rem); margin-bottom: .25rem; }
+	.story-introduction { margin-block: var(--space-8) var(--space-10); }
+	.story-introduction h2 { margin: var(--space-6) 0 var(--space-2); font-size: clamp(1.2rem, 3vw, 1.55rem); }
+	.story-introduction > p { margin: 0 0 var(--space-5); line-height: 1.75; }
+	.story-ownership .ownership { margin-bottom: var(--space-4); }
+	.story-period { margin: 0 0 var(--space-3); color: var(--color-text-secondary); font-size: .9rem; }
+	.story-results { margin-block: var(--space-9) var(--space-10); }
+	.story-results .project-metrics { margin-bottom: var(--space-5); }
+	.story-technology { margin-top: var(--space-10); padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+	.story-technology h2 { font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); }
+	.with-overview .brand-stripe { margin-bottom: var(--space-4); }
+	.with-overview h1 { margin-bottom: var(--space-2); }
+	.project-lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); margin: var(--space-5) 0 0; }
+	.project-lead > div { min-width: 0; padding: .75rem 0 .75rem .85rem; border-inline-start: 2px solid var(--color-accent); }
+	.project-lead dt { margin-bottom: .2rem; color: var(--color-accent); }
+	.project-lead dd { font-size: clamp(.925rem, 1.4vw, 1.0625rem); line-height: 1.6; }
+	.project-lead-diagram { margin: 0 0 var(--space-5); }
+	.project-lead-diagram img { display: block; width: 100%; height: auto; }
+	.project-more { margin: 0; border-block: 1px solid var(--color-border); }
+	.project-more + .project-more { border-block-start: 0; }
+	.project-more:last-child { margin-bottom: var(--space-12); }
+	.project-more[open] > .project-overview,
+	.project-more[open] > .project-metrics,
+	.project-more[open] > .case-studies { margin-top: var(--space-4); }
+	.project-more > summary { list-style: none; position: relative; cursor: pointer; padding: var(--space-4) var(--space-8) var(--space-4) 0; font-weight: var(--font-weight-semibold); }
+	.project-more > summary .toggle-preview,
+	.project-body :global(.project-topic > summary .toggle-preview) { display: block; margin-top: .25rem; color: var(--color-text-secondary); font-size: .875rem; font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
+	.project-more > summary::-webkit-details-marker { display: none; }
+	.project-more > summary::after { content: '+'; position: absolute; inset-inline-end: .25rem; color: var(--color-accent); }
+	.project-more[open] > summary::after { content: '−'; }
+	.implementation-topics { margin-block: var(--space-8) var(--space-10); }
+	.implementation-topics > h2 { margin-bottom: var(--space-4); }
+	.project-body :global(.project-topic) { margin: 0; border-block: 1px solid var(--color-border); }
+	.project-body :global(.project-topic + .project-topic) { border-block-start: 0; }
+	.project-body :global(.project-topic > summary) { list-style: none; position: relative; cursor: pointer; padding: var(--space-4) var(--space-8) var(--space-4) 0; font-weight: var(--font-weight-semibold); }
+	.project-body :global(.project-topic > summary::-webkit-details-marker) { display: none; }
+	.project-body :global(.project-topic > summary::after) { content: '+'; position: absolute; inset-inline-end: .25rem; color: var(--color-accent); }
+	.project-body :global(.project-topic[open] > summary::after) { content: '−'; }
+	.project-body :global(.project-topic[open]) { padding-bottom: var(--space-5); }
+	.project-body :global(.project-topic > figure:first-of-type) { margin-top: var(--space-5); }
+	.project-overview.role-overview { display: block; }
+	.project-more.project-stack > ul { padding-block: var(--space-3) var(--space-5); }
+	@media (max-width: 40rem) {
+		.project-lead { grid-template-columns: 1fr; gap: .35rem; margin-top: .75rem; }
+		.project-lead > div { padding-block: .3rem; }
+	}
 	.featured-case { margin-bottom: var(--space-10); border-block: 1px solid var(--color-border); padding-block: var(--space-6); }
 	.featured-case h3 { margin: 0 0 var(--space-5); }
 	.featured-case dl { display: grid; gap: var(--space-4); margin: 0; }
@@ -215,5 +467,274 @@ const otherCases = data.caseStudies.filter((item) => item !== featuredCase);
 		.architecture-overview li:last-child { border-bottom: 0; }
 		.ownership > div { grid-template-columns: minmax(0, 1fr); }
 		.ownership section + section { border-inline-start: 0; border-top: 1px solid var(--color-border); }
+	}
+
+	.project-story {
+		--story-gap: clamp(1.85rem, 4vw, 2.65rem);
+		--story-inset: clamp(.75rem, 2.4vw, 1.25rem);
+		--story-control: 2.75rem;
+	}
+	.project-story .project-header.with-overview { margin-bottom: .65rem; }
+	.project-story .story-ownership { margin: var(--story-gap) 0 0; }
+	.project-story .story-gallery { margin-block: var(--story-gap); }
+	.project-story .story-gallery :global(project-screen-gallery) { margin: 0; }
+	.project-story .story-links { margin-block: calc(-1 * var(--story-gap) / 2) var(--story-gap); }
+	.project-story .story-period { margin-inline: var(--story-inset); }
+	.project-story .story-ownership .ownership { margin: 0 var(--story-inset) var(--story-inset); }
+	.project-story .story-ownership .ownership h3 { font-family: var(--font-family-heading); font-size: 1rem; }
+	.project-story .story-ownership .ownership section { padding-inline: var(--story-inset); }
+	.project-story :is(.project-more, .case-study-list details),
+	.project-story .project-body :global(.project-topic) {
+		border: 1px solid var(--color-border);
+		border-radius: .65rem;
+		background: var(--color-surface);
+	}
+	.project-story :is(.project-more, .case-study-list details)[open],
+	.project-story .project-body :global(.project-topic[open]) {
+		border-inline-start-color: var(--color-accent);
+	}
+	.project-story .project-body :global(.project-topic + .project-topic) { margin-top: .65rem; }
+	.project-story .project-body :global(.project-topic[open]) { padding: 0 var(--story-inset) var(--story-inset); }
+	.project-story .project-body :global(.project-topic[open] > summary) { margin-inline: calc(-1 * var(--story-inset)); }
+	.project-story .project-body :global(.project-topic > :last-child) { margin-bottom: 0; }
+	.project-story :is(.project-more, .case-study-list details) > summary,
+	.project-story .project-body :global(.project-topic > summary) {
+		position: relative;
+		display: block;
+		padding: var(--story-inset) calc(var(--story-control) + 1.6 * var(--story-inset)) var(--story-inset) var(--story-inset);
+		min-block-size: calc(var(--story-control) + .85rem);
+		align-content: center;
+		border-radius: inherit;
+	}
+	.project-story .project-more > summary > span:first-child,
+	.project-story .project-body :global(.project-topic > summary > span:first-child) {
+		font-family: var(--font-family-heading);
+		font-size: var(--font-size-heading-3);
+	}
+	.project-story .case-study-list summary > span:first-child,
+	.project-story .case-study-list summary i { display: none; }
+	.project-story .case-study-list summary > span:nth-child(2) { gap: .3rem; }
+	.project-story .case-study-list summary strong { line-height: 1.4; }
+	.project-story :is(.project-more, .case-study-list details) > summary::after,
+	.project-story .project-body :global(.project-topic > summary::after) {
+		content: '+' / '';
+		position: absolute;
+		display: grid;
+		place-items: center;
+		inline-size: var(--story-control);
+		block-size: var(--story-control);
+		inset: 50% var(--story-inset) auto auto;
+		transform: translateY(-50%);
+		border-radius: .5rem;
+		border: 1px solid var(--color-accent);
+		background: var(--color-surface);
+		color: var(--color-accent);
+		font: 500 1.6rem / 1 var(--font-family-code);
+	}
+	.project-story :is(.project-more, .case-study-list details)[open] > summary::after,
+	.project-story .project-body :global(.project-topic[open] > summary::after) { content: '−' / ''; }
+	.project-story summary:hover::after,
+	.project-story .project-body :global(.project-topic > summary:hover::after) {
+		background: var(--color-accent);
+		color: var(--color-surface);
+	}
+	.project-story summary:focus-visible, .project-section-menu a:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.project-story :is(#story-contribution, #story-gallery, #story-result-conditions) { scroll-margin-block-start: 5.5rem; }
+	.project-story .project-body :global(:is(section, details)[id]) { scroll-margin-block-start: 5.25rem; }
+	.project-story details[id]:target,
+	.project-story .project-body :global(.project-topic:target) { border-color: var(--color-accent); }
+	.project-story .case-study-list details { scroll-margin-block-start: 5.25rem; }
+
+	.project-section-toolbar {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: .55rem;
+		min-block-size: 3.75rem;
+		margin-bottom: .85rem;
+		border-block: 1px solid var(--color-border);
+		background: var(--color-background);
+	}
+	.project-section-toolbar h2 {
+		margin: 0;
+		font-size: clamp(1.02rem, 3.7vw, 1.5rem);
+		line-height: 1.3;
+		word-break: keep-all;
+	}
+	.project-section-menu { position: relative; flex: none; }
+	.project-section-menu > summary {
+		display: flex;
+		align-items: center;
+		gap: .45rem;
+		min-block-size: 2.75rem;
+		padding-inline: .65rem;
+		border: 1px solid var(--color-border);
+		border-radius: .45rem;
+		color: var(--color-text-primary);
+		cursor: pointer;
+		font-size: .875rem;
+		font-weight: var(--font-weight-semibold);
+		list-style: none;
+		white-space: nowrap;
+	}
+	.project-section-menu > summary::-webkit-details-marker { display: none; }
+	.project-section-menu > summary:hover, .project-section-menu[open] > summary { border-color: var(--color-accent); color: var(--color-accent); }
+	.project-section-menu-icon {
+		display: inline-block;
+		inline-size: .85rem;
+		block-size: .65rem;
+		border-block: 2px solid currentColor;
+		background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+	}
+	.project-section-menu nav {
+		position: absolute;
+		inset: calc(100% + .55rem) 0 auto auto;
+		inline-size: min(23rem, calc(100vw - 2 * var(--page-gutter)));
+		max-block-size: min(29rem, 70vh);
+		overflow: auto;
+		padding: .35rem;
+		border: 1px solid var(--color-border);
+		border-radius: .5rem;
+		background: var(--color-background);
+		box-shadow: 0 .6rem 1.5rem rgb(0 0 0 / .13);
+	}
+	.project-section-menu ul { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+	.project-section-menu li { margin: 0; }
+	.project-section-menu a {
+		display: flex;
+		align-items: center;
+		min-block-size: 2.75rem;
+		padding: .5rem .65rem;
+		border-inline-start: 2px solid transparent;
+		color: var(--color-text-primary);
+		font-size: .875rem;
+		line-height: 1.45;
+		text-decoration: none;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	.project-section-menu a:hover, .project-section-menu a[aria-current="location"] {
+		background: var(--color-surface);
+		color: var(--color-accent);
+		border-inline-start-color: var(--color-accent);
+	}
+
+	.project-story .story-introduction { margin: var(--story-gap) 0 calc(var(--story-gap) + .35rem); }
+	.project-story .story-introduction h2 { margin: 0 0 .55rem; }
+	.project-story .story-introduction h2:not(:first-child) { margin-top: var(--story-gap); }
+	.project-story .story-introduction p { margin: 0; }
+	.project-story .implementation-topics { margin-block: 0 calc(var(--story-gap) + .4rem); }
+	.project-story .project-body :global(:is(#architecture, #media-architecture) figure) { margin-block: var(--space-5); }
+	.project-story .project-body :global(:is(#architecture, #media-architecture) figcaption) { word-break: keep-all; overflow-wrap: anywhere; font-family: inherit; }
+	.project-story .project-body :global(table) { display: table; table-layout: fixed; margin-block: var(--space-5); }
+	.project-story .project-body :global(table th:first-child) { width: 35%; }
+	.project-story .project-body :global(th), .project-story .project-body :global(td) {
+		padding: .7rem clamp(.45rem, 2vw, .85rem);
+		overflow-wrap: anywhere;
+	}
+	.project-story .project-body :global(thead) { background: var(--color-surface); }
+	.project-story .project-body :global(:is(#architecture, #media-architecture)) { margin-bottom: var(--story-gap); }
+	.project-story .story-results { margin-block: 0 var(--story-gap); }
+	.project-story .story-results .detail-section { margin: 0; padding-bottom: 0; }
+	.project-story .story-results .detail-section ul { margin: 0; padding: 0 var(--story-inset) var(--story-inset) calc(var(--story-inset) + 1.25rem); }
+	.project-story .case-studies { margin-top: calc(var(--story-gap) + .55rem); }
+	.project-story .case-studies > h2 { margin-bottom: var(--space-5); }
+	.project-story .case-study-list { display: grid; gap: .65rem; border: 0; }
+	.project-story .case-study-body { gap: var(--space-4); padding: .2rem var(--story-inset) var(--story-inset); }
+	.project-story .case-study-body h3 { font-size: .88rem; }
+	.case-comparison {
+		width: 100%;
+		margin: 0;
+		table-layout: fixed;
+		border-collapse: collapse;
+		background: var(--color-bg);
+		font-size: .935rem;
+		line-height: 1.5;
+	}
+	.case-comparison caption {
+		padding: .6rem .75rem;
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-accent);
+		color: var(--color-text-primary);
+		background: var(--color-surface);
+		text-align: start;
+		font-weight: var(--font-weight-semibold);
+	}
+	.case-comparison :is(th, td) {
+		padding: .6rem clamp(.45rem, 2vw, .85rem);
+		border: 1px solid var(--color-border);
+		text-align: start;
+		vertical-align: top;
+	}
+	.case-comparison thead { color: var(--color-text-secondary); font-size: .85rem; }
+	.case-comparison thead th:first-child { width: 43%; }
+	.case-comparison tbody th { font-weight: var(--font-weight-regular); word-break: keep-all; }
+	.case-comparison td { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+	.case-figure { display: grid; gap: .45rem; margin: 0; }
+	.case-figure a { display: block; padding: .45rem; background: #f8f7f3; border: 1px solid var(--color-border); border-radius: .35rem; }
+	.case-figure img { display: block; width: 100%; height: auto; }
+	.case-figure figcaption { color: var(--color-text-secondary); font-size: .875rem; line-height: 1.55; }
+
+	.project-story .project-body :global(#patrol-evaluation) { margin-bottom: var(--space-8); }
+	.project-story .project-body :global(.patrol-flow) {
+		display: grid;
+		gap: .75rem;
+		margin-block: var(--space-5);
+		padding: clamp(.75rem, 2.5vw, 1.25rem);
+		border: 1px solid var(--color-border);
+		border-radius: .65rem;
+		background: var(--color-surface);
+	}
+	.project-story .project-body :global(.patrol-flow figcaption) { margin: 0; }
+	.project-story .project-body :global(.patrol-flow figcaption strong) {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+	.project-story .project-body :global(.patrol-flow-lanes) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .65rem;
+	}
+	.project-story .project-body :global(.patrol-flow-lanes > section), 
+	.project-story .project-body :global(.patrol-flow-decision) {
+		min-width: 0;
+		padding: .7rem .85rem;
+		border: 1px solid var(--color-border);
+		border-radius: .4rem;
+		background: var(--color-background);
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	.project-story .project-body :global(.patrol-flow h4),
+	.project-story .project-body :global(.patrol-flow p) { margin: 0; }
+	.project-story .project-body :global(.patrol-flow p) { line-height: 1.55; }
+	.project-story .project-body :global(.patrol-flow-lanes p:last-child) {
+		margin-top: .35rem;
+		color: var(--color-text-secondary);
+		font-size: .875rem;
+	}
+	.project-story .project-body :global(.patrol-flow-decision) { border-inline-start: 2px solid var(--color-accent); }
+	.project-story .project-body :global(.patrol-flow-decision strong) { color: var(--color-accent); }
+	.project-story .project-body :global(#patrol-evaluation table) {
+		display: table;
+		table-layout: fixed;
+		margin-block: var(--space-5);
+	}
+	.project-story .project-body :global(#patrol-evaluation thead) { background: var(--color-surface); }
+	.project-story .project-body :global(#patrol-evaluation table th:first-child) { width: 25%; }
+	.project-story .project-body :global(#patrol-evaluation table th:nth-child(2)) { width: 24%; }
+	.project-story .project-body :global(#patrol-evaluation table :is(th, td)) {
+		padding: .6rem clamp(.4rem, 2vw, .85rem);
+		overflow-wrap: anywhere;
+		word-break: keep-all;
+	}
+	@media (max-width: 34rem) {
+		.project-story .project-body :global(.patrol-flow-lanes) { grid-template-columns: minmax(0, 1fr); }
 	}
 </style>

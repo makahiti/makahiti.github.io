@@ -1,0 +1,112 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Gallery = NonNullable<CollectionEntry<'projects'>['data']['serviceGallery']>;
+interface Props { gallery: Gallery; thumbnails?: boolean; heading?: string; }
+
+const { gallery, thumbnails = false, heading = '서비스 이용 흐름' } = Astro.props;
+const { screens, portrait } = gallery;
+const mediaPath = (file: string) => '/content-media/' + file.replace(/^media\//, '');
+---
+
+<project-screen-gallery class:list={[{ portrait }]}>
+	<section aria-labelledby="service-gallery-title">
+		<header class="gallery-heading">
+			<h2 id="service-gallery-title">{heading}</h2>
+			<div class="gallery-controls" data-gallery-controls hidden>
+				<button type="button" data-prev aria-label="이전 화면" aria-controls="service-gallery-track" disabled>←</button>
+				<span data-count aria-live="polite">1 / {screens.length}</span>
+				<button type="button" data-next aria-label="다음 화면" aria-controls="service-gallery-track">→</button>
+			</div>
+		</header>
+		<ol class="gallery-track" id="service-gallery-track" tabindex="0" aria-label="서비스 화면 목록">
+			{screens.map((screen) => <li>
+				<figure>
+					<a class="gallery-image" href={mediaPath(screen.image)} aria-label={screen.title + ' 원본 이미지 열기'}>
+						<img src={mediaPath(screen.image)} alt={screen.alt} loading="lazy" decoding="async" />
+					</a>
+					<figcaption><strong>{screen.title}</strong><span>{screen.caption}</span></figcaption>
+				</figure>
+			</li>)}
+		</ol>
+		{thumbnails && <div class="gallery-thumbnails" data-gallery-thumbnails hidden role="group" aria-label="화면 바로 선택">
+			{screens.map((screen, index) => <button type="button" data-slide={index} aria-label={String(index + 1) + '번 화면: ' + screen.title} aria-pressed={index === 0} aria-controls="service-gallery-track">
+				<img src={mediaPath(screen.image)} alt="" loading="lazy" decoding="async" />
+			</button>)}
+		</div>}
+	</section>
+</project-screen-gallery>
+
+<script>
+class ProjectScreenGallery extends HTMLElement {
+	connectedCallback() {
+		const track = this.querySelector<HTMLOListElement>('.gallery-track');
+		const controls = this.querySelector<HTMLElement>('[data-gallery-controls]');
+		const prev = this.querySelector<HTMLButtonElement>('[data-prev]');
+		const next = this.querySelector<HTMLButtonElement>('[data-next]');
+		const count = this.querySelector<HTMLElement>('[data-count]');
+		if (!track || !controls || !prev || !next || !count) return;
+		const slides = [...track.querySelectorAll<HTMLLIElement>('li')];
+		const thumbnails = this.querySelector<HTMLElement>('[data-gallery-thumbnails]');
+		const thumbnailButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+
+		let index = 0;
+		const select = (target: number) => {
+			index = Math.max(0, Math.min(slides.length - 1, target));
+			const text = (index + 1) + ' / ' + slides.length;
+			if (count.textContent !== text) count.textContent = text;
+			prev.disabled = index === 0;
+			next.disabled = index === slides.length - 1;
+			for (const [i, slide] of slides.entries()) {
+				slide.inert = i !== index;
+				thumbnailButtons[i]?.setAttribute('aria-pressed', String(i === index));
+			}
+		};
+		const move = (target: number) => {
+			select(target);
+			track.scrollLeft = index * track.clientWidth;
+		};
+		prev.addEventListener('click', () => move(index - 1));
+		next.addEventListener('click', () => move(index + 1));
+		track.addEventListener('keydown', (event) => {
+			const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+			if (!direction) return;
+			event.preventDefault();
+			move(index + direction);
+		});
+		track.addEventListener('scroll', () => {
+			if (track.clientWidth) select(Math.round(track.scrollLeft / track.clientWidth));
+		}, { passive: true });
+		thumbnailButtons.forEach((button, i) => button.addEventListener('click', () => move(i)));
+		if (thumbnails) thumbnails.hidden = false;
+		controls.hidden = false;
+		select(0);
+	}
+}
+
+if (!customElements.get('project-screen-gallery')) customElements.define('project-screen-gallery', ProjectScreenGallery);
+</script>
+
+<style>
+	project-screen-gallery { display: block; margin-block: var(--space-8) var(--space-10); }
+	.gallery-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+	.gallery-heading h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.35rem); }
+	.gallery-controls:not([hidden]) { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+	.gallery-controls button { width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-border); border-radius: .45rem; background: var(--color-surface); color: var(--color-text-primary); font: inherit; cursor: pointer; }
+	.gallery-controls button:disabled { opacity: .5; cursor: default; }
+	.gallery-controls button:not(:disabled):hover { border-color: var(--color-accent); color: var(--color-accent); }
+	.gallery-controls span { min-width: 2.5rem; text-align: center; font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.gallery-track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; border: 1px solid var(--color-border); border-radius: .65rem; scrollbar-width: thin; }
+	.gallery-track > li { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
+	.gallery-track figure { margin: 0; }
+	.gallery-image { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--color-surface); overflow: hidden; }
+	.portrait .gallery-image { aspect-ratio: auto; height: clamp(23.5rem, 85vw, 30rem); }
+	.gallery-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+	.gallery-thumbnails:not([hidden]) { display: flex; gap: .45rem; overflow-x: auto; margin-top: .55rem; padding: .15rem .1rem .4rem; scrollbar-width: thin; }
+	.gallery-thumbnails button { flex: 0 0 clamp(3.4rem, 11vw, 5.6rem); height: 3.25rem; padding: .13rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: .4rem; background: var(--color-surface); cursor: pointer; }
+	.gallery-thumbnails button[aria-pressed="true"] { border-color: var(--color-accent); outline: 1px solid var(--color-accent); outline-offset: -2px; }
+	.gallery-thumbnails button img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: .2rem; }
+	.gallery-track figcaption { display: grid; gap: .2rem; padding: .85rem 1rem; }
+	.gallery-track figcaption strong { color: var(--color-text-primary); }
+	.gallery-track figcaption span { color: var(--color-text-secondary); font-size: .9rem; line-height: 1.6; }
+</style>

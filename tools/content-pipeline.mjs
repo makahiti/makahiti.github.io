@@ -129,8 +129,16 @@ export function prepareContent({ source, destination, requireSource = false }) {
 			const key = `${kind}:${data.lang}:${data.slug}`;
 			if (slugs.has(key)) throw new Error(`${file}: duplicate slug ${data.lang}/${data.slug}`);
 			slugs.add(key);
-			const projectScreen = kind === 'projects' ? data.service?.screen?.image : undefined;
-			for (const reference of [data.heroImage, data.cover, projectScreen, ...(data.gallery ?? [])].filter((value) => typeof value === 'string')) {
+			const project = kind === 'projects' ? data : undefined;
+			const diagram = project?.overview?.diagram;
+			const serviceScreens = Array.isArray(project?.serviceGallery?.screens)
+				? project.serviceGallery.screens.map((screen) => screen?.image)
+				: [];
+			const caseFigures = Array.isArray(project?.caseStudies)
+				? project.caseStudies.map((item) => item?.figure?.image)
+				: [];
+			const references = [data.heroImage, data.cover, project?.service?.screen?.image, diagram?.image, diagram?.mobile, ...serviceScreens, ...caseFigures, ...(data.gallery ?? [])];
+			for (const reference of references.filter((value) => typeof value === 'string')) {
 				assertSafeRelative(reference, file, 'image');
 				media.add(reference.replaceAll('\\', '/'));
 			}
