@@ -12,6 +12,6 @@ const base = `${localePrefix(locale)}/blog`;
 	.category-nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin-block-end: var(--space-8); border: 1px solid var(--color-border); border-block-start: 0; }
 	.category-nav a { display: grid; place-items: center; min-height: 44px; min-width: 36px; padding: var(--space-2) var(--space-3); border-bottom: 2px solid transparent; color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-menu); line-height: var(--line-height-tight); text-decoration: none; text-shadow: 0 0 2px color-mix(in srgb, currentColor 42%, transparent); }
 	.category-nav a:hover { color: var(--channel-color, var(--color-accent)); }
-	.category-nav a[aria-current='page'] { color: var(--color-text-primary); border-bottom-color: var(--channel-color, var(--color-accent)); font-weight: var(--font-weight-bold); }
+	.category-nav a[aria-current='page'] { color: var(--channel-color, var(--color-accent)); border-bottom-color: currentColor; font-weight: var(--font-weight-bold); }
 	@media (max-width: 30rem) { .category-nav { gap: 0; } .category-nav a { padding-inline: var(--space-2); } }
 </style>

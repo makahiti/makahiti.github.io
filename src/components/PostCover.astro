@@ -1,0 +1,79 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { post: CollectionEntry<'blog'>; href: string; }
+const { post, href } = Astro.props;
+const { cover, tags, title } = post.data;
+const isTli = tags.some((tag) => tag.trim().toLowerCase() === 'tli');
+
+function findCodeExcerpt(body: string): string | undefined {
+	const blocks = body.matchAll(/^ {0,3}(`{3,}|~{3,})[ \t]*([^\r\n]*)\r?\n([\s\S]*?)^ {0,3}(\1[`~]*)[ \t]*\r?$/gm);
+	for (const [, fence, info, code, closingFence] of blocks) {
+		if (!closingFence.split('').every((char) => char === fence[0])) continue;
+		if (info.trim().split(/\s+/, 1)[0]?.toLowerCase() === 'mermaid') continue;
+		const lines = code.trimEnd().split(/\r?\n/).filter((line) => line.trim());
+		if (lines.length) return lines.slice(0, 3).map((line) => line.slice(0, 80)).join('\n');
+	}
+}
+
+const excerpt = !cover && isTli && post.body ? findCodeExcerpt(post.body) : undefined;
+---
+
+{(cover || excerpt) && (
+	<a class="post-cover" href={href} tabindex="-1" aria-hidden="true">
+		<span class:list={['cover-media', { 'crt-texture': cover }]}>
+			{cover ? (
+				<img width="320" height="180" src={`/content-media/${cover.replace(/^media\//, '')}`} alt="" loading="lazy" />
+			) : (
+				<code class="cover-code">{excerpt}</code>
+			)}
+		</span>
+		<span class="cover-caption">
+			{isTli && <span class="cover-series">TLI</span>}
+			<span class="cover-title">{title}</span>
+		</span>
+	</a>
+)}
+
+<style>
+	.post-cover {
+		display: grid;
+		min-width: 0;
+		border: 1px solid var(--color-border);
+		border-block-start: 2px solid var(--channel-color, var(--color-accent));
+		background: var(--color-surface);
+		color: var(--color-text-primary);
+		text-decoration: none;
+	}
+	.post-cover:hover .cover-title { text-decoration: underline; }
+	.cover-media { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+	.cover-media img { width: 100%; height: 100%; object-fit: cover; filter: blur(.35px) contrast(.94) saturate(.84); }
+	.cover-media.crt-texture::after { z-index: 1; opacity: .36; }
+	.cover-code {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		height: 100%;
+		padding: clamp(4px, 1vw, .75rem);
+		overflow: hidden;
+		border: 0;
+		background: var(--color-background);
+		color: var(--color-text-primary);
+		font-size: clamp(.45rem, 1.1vw, .75rem);
+		line-height: 1.4;
+		white-space: pre;
+	}
+	.cover-caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: .125rem .5rem;
+		padding: .25rem clamp(.3rem, 1vw, .65rem);
+		border-block-start: 1px solid var(--color-border);
+		font-size: clamp(.625rem, 1.3vw, .875rem);
+		font-weight: var(--font-weight-semibold);
+		line-height: var(--line-height-heading);
+	}
+	.cover-series { color: var(--channel-color, var(--color-accent)); font-family: var(--font-family-code); }
+	.cover-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>

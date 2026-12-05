@@ -1,45 +1,36 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { ProfileData } from '../utils/profile';
+import PortfolioProjects from './PortfolioProjects.astro';
+import PortfolioSkills from './PortfolioSkills.astro';
 
 interface Props { locale: 'ko' | 'en'; projects: CollectionEntry<'projects'>[]; profile: ProfileData; }
 
 const { locale, projects, profile } = Astro.props;
 const isEnglish = locale === 'en';
-const prefix = isEnglish ? '/en' : '';
-const featured = projects.filter((project) => project.data.featured).sort((a, b) => (a.data.featuredOrder ?? 999) - (b.data.featuredOrder ?? 999));
-const remaining = projects.filter((project) => !project.data.featured);
-const technologies = [...new Set([...projects.flatMap((project) => project.data.techStack), ...(profile.skills ?? [])])].sort();
 const name = profile.name?.trim();
-const introduction = profile.introduction?.trim();
-const projectHref = (slug: string) => `${prefix}/portfolio/projects/${slug}/`;
+const introduction = isEnglish
+	? 'I enjoy building CI/CD pipelines, designing infrastructure, connecting servers and services, and using logs to guide service operations.'
+	: 'CI/CD를 구축하고 인프라 아키텍처를 설계하며, 서버와 서비스를 연결하고 로그를 중심으로 서비스를 운영하는 걸 좋아하는 개발자입니다.';
+const github = profile.contacts?.find(({ url }) => /^https:\/\/github\.com\//i.test(url))?.url ?? 'https://github.com/makahiti';
+const email = 'bmlee3661@gmail.com';
 ---
 
 <div class="portfolio-page">
 	<section id="about" class:list={['profile', { 'profile-with-image': profile.image }]}>
-		{profile.image && <img class="profile-image" width="360" height="360" src={`/content-media/${profile.image.replace(/^media\//, '')}`} alt={profile.imageAlt?.trim() || name || ''} />}
 		<div class="profile-copy">
 			<h1 class="signal-heading">{name || (isEnglish ? 'Portfolio' : '포트폴리오')}</h1>
-			{introduction && <p class="introduction">{introduction}</p>}
-			{profile.contacts?.length ? <ul class="contact-links">{profile.contacts.map((contact) => <li><a href={contact.url}>{contact.label}</a></li>)}</ul> : null}
+			<p class="introduction">{introduction}</p>
+			<ul class="contact-links">
+				<li><a href={github}>GitHub</a></li>
+				<li><a href={`mailto:${email}`}>{email}</a></li>
+			</ul>
 		</div>
+		{profile.image && <img class="profile-image" width="360" height="360" src={`/content-media/${profile.image.replace(/^media\//, '')}`} alt={profile.imageAlt?.trim() || name || ''} />}
 	</section>
 
-	{featured.length > 0 && <section id="featured" class="portfolio-section">
-		<header class="section-heading"><h2>{isEnglish ? 'Featured projects' : '대표 프로젝트'}</h2></header>
-		<ul class="featured-projects">{featured.map((project) => <li>
-			{project.data.cover && <a class="project-cover" href={projectHref(project.data.slug)} tabindex="-1" aria-hidden="true"><img width="480" height="270" src={`/content-media/${project.data.cover.replace(/^media\//, '')}`} alt="" loading="lazy" /></a>}
-			<div class="project-copy"><h3><a href={projectHref(project.data.slug)}>{project.data.title}</a></h3><p>{project.data.description}</p><p class="project-role">{project.data.role}</p></div>
-		</li>)}</ul>
-	</section>}
-
-	{remaining.length ? <section id="projects" class="portfolio-section">
-		<header class="section-heading"><h2>{featured.length ? (isEnglish ? 'More projects' : '기타 프로젝트') : (isEnglish ? 'Projects' : '프로젝트')}</h2></header>
-		<ul class="project-list">{remaining.map((project) => <li><a class="project-list-link" href={projectHref(project.data.slug)}><span class="project-list-title">{project.data.title}</span><span class="project-list-description">{project.data.description}</span><span class="project-list-meta">{project.data.role} · {project.data.techStack.join(', ')}</span><span class="project-list-arrow" aria-hidden="true">↗</span></a></li>)}</ul>
-	</section> : null}
-
-	{projects.length === 0 && <p class="portfolio-section">{isEnglish ? 'There are no published projects yet.' : '아직 공개된 프로젝트가 없습니다.'}</p>}
-	{technologies.length > 0 && <section id="skills" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Technology' : '기술 스택'}</h2></header><ul class="technology-list">{technologies.map((skill) => <li>{skill}</li>)}</ul></section>}
+	<PortfolioProjects locale={locale} projects={projects} />
+	<PortfolioSkills locale={locale} projects={projects} profileSkills={profile.skills} />
 	{(profile.education?.length || profile.certifications?.length) ? <div class="profile-details">
 		{profile.education?.length ? <section id="education" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Education' : '교육'}</h2></header><ul class="plain-list">{profile.education.map((item) => <li><span>{item.name}</span>{item.period && <time>{item.period}</time>}</li>)}</ul></section> : null}
 		{profile.certifications?.length ? <section id="certifications" class="portfolio-section"><header class="section-heading"><h2>{isEnglish ? 'Certifications' : '자격증'}</h2></header><ul class="plain-list">{profile.certifications.map((item) => <li><span>{item.name}</span>{item.date && <time>{item.date}</time>}</li>)}</ul></section> : null}
@@ -48,65 +39,32 @@ const projectHref = (slug: string) => `${prefix}/portfolio/projects/${slug}/`;
 
 <style>
 	.portfolio-page { min-width: 0; }
-	.profile { max-width: 52rem; margin-bottom: var(--space-16); padding-block: var(--space-8) var(--space-12); }
-	.profile-with-image { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: var(--space-10); align-items: center; max-width: 62rem; }
+	.profile { margin-bottom: var(--space-10); padding-block: var(--space-4) var(--space-6); }
+	.profile-with-image { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 8rem); gap: var(--space-6); align-items: center; }
 	.profile-image { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--color-border); background: var(--color-surface); }
 	.profile-copy { min-width: 0; }
-	.profile h1 { margin-bottom: var(--space-4); font-size: clamp(2.5rem, 7vw, 4.75rem); letter-spacing: -0.04em; }
-	.introduction { max-width: 42rem; margin-bottom: var(--space-5); color: var(--color-text-secondary); font-size: clamp(1.0625rem, 2vw, 1.25rem); }
+	.profile h1 { margin-bottom: var(--space-3); font-size: clamp(1.85rem, 4.3vw, 2.75rem); letter-spacing: -0.04em; }
+	.introduction { margin-bottom: var(--space-4); color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: anywhere; }
 	.contact-links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; font-family: var(--font-family-heading); font-size: var(--font-size-menu); }
 	.contact-links li { margin: 0; }
 	.contact-links a { color: var(--color-text-primary); text-decoration-thickness: 1px; }
 
-	.portfolio-section { margin-bottom: var(--space-16); }
-	.section-heading { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
-	.section-heading::before { content: ''; flex: 0 0 4rem; height: 3px; background: linear-gradient(90deg, var(--color-brand-infra) 0 20%, var(--color-brand-ai) 20% 40%, var(--color-brand-dev) 40% 60%, var(--color-brand-cs) 60% 80%, var(--color-brand-free) 80%); }
-	.section-heading h2 { margin: 0; }
+	.portfolio-page :global(.portfolio-section) { margin-bottom: var(--space-10); }
+	.portfolio-page :global(.section-heading) { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+	.portfolio-page :global(.section-heading)::before { content: ''; flex: 0 0 clamp(1.5rem, 5vw, 3.75rem); height: 7px; transform: skewX(-15deg); background: linear-gradient(90deg, var(--color-brand-infra) 0 20%, var(--color-brand-ai) 20% 40%, var(--color-brand-dev) 40% 60%, var(--color-brand-cs) 60% 80%, var(--color-brand-free) 80%); }
+	.portfolio-page :global(.section-heading)::after { content: ''; order: 1; flex: 1; min-width: 0; height: 1px; background: var(--color-border); }
+	.portfolio-page :global(.section-heading h2) { margin: 0; }
+	.portfolio-page :global(.carousel-controls) { order: 2; }
 
-	.featured-projects, .project-list, .technology-list, .plain-list { margin: 0; padding: 0; list-style: none; }
-	.featured-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-	.featured-projects li { min-width: 0; border-top: 1px solid var(--color-border); }
-	.project-cover { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-border); border-top: 0; background: var(--color-surface); }
-	.project-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-normal) var(--ease-standard); }
-	.project-cover:hover img { transform: scale(1.015); }
-	.project-copy { padding-block: var(--space-5) var(--space-3); }
-	.project-copy h3 { margin-bottom: var(--space-3); }
-	.project-copy h3 a { color: var(--color-text-primary); text-decoration: none; }
-	.project-copy h3 a:hover { color: var(--color-accent); }
-	.project-copy p { margin-bottom: var(--space-3); color: var(--color-text-secondary); }
-	.project-role { font-family: var(--font-family-code); font-size: var(--font-size-meta); }
-
-	.project-list { border-top: 1px solid var(--color-border); }
-	.project-list li { margin: 0; border-bottom: 1px solid var(--color-border); }
-	.project-list-link { display: grid; grid-template-columns: minmax(9rem, .8fr) minmax(12rem, 1.5fr) minmax(10rem, 1fr) auto; gap: var(--space-6); align-items: baseline; padding-block: var(--space-5); color: var(--color-text-primary); text-decoration: none; }
-	.project-list-link:hover .project-list-title { color: var(--color-accent); }
-	.project-list-title { font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); font-weight: var(--font-weight-semibold); }
-	.project-list-description, .project-list-meta { color: var(--color-text-secondary); font-size: var(--font-size-menu); }
-	.project-list-meta { font-family: var(--font-family-code); }
-	.project-list-arrow { color: var(--color-accent); }
-
-	.technology-list { display: flex; flex-wrap: wrap; gap: 0; border-block: 1px solid var(--color-border); }
-	.technology-list li { margin: 0; padding: var(--space-3) var(--space-4); border-inline-end: 1px solid var(--color-border); font-family: var(--font-family-code); font-size: var(--font-size-menu); }
+	.plain-list { margin: 0; padding: 0; list-style: none; }
 	.profile-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
 	.plain-list { border-top: 1px solid var(--color-border); }
 	.plain-list li { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; padding-block: var(--space-3); border-bottom: 1px solid var(--color-border); }
 	.plain-list time { flex: none; color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 
-	@media (max-width: 64rem) {
-		.featured-projects { gap: var(--space-4); }
-		.project-list-link { grid-template-columns: minmax(9rem, .8fr) minmax(0, 1.4fr) auto; gap: var(--space-4); }
-		.project-list-meta { grid-column: 2; }
-		.project-list-arrow { grid-column: 3; grid-row: 1; }
-	}
 	@media (max-width: 48rem) {
-		.profile, .profile-with-image { padding-top: var(--space-4); }
-		.profile-with-image, .featured-projects, .profile-details { grid-template-columns: 1fr; }
-		.profile-image { max-width: 12rem; }
-		.section-heading { gap: var(--space-3); margin-bottom: var(--space-6); }
-		.section-heading::before { flex-basis: 2.5rem; }
-		.project-list-link { grid-template-columns: minmax(0, 1fr) auto; }
-		.project-list-description, .project-list-meta { grid-column: 1 / -1; }
-		.project-list-arrow { grid-column: 2; grid-row: 1; }
-		.technology-list li { border-bottom: 1px solid var(--color-border); }
+		.profile { margin-bottom: var(--space-8); padding-block: var(--space-2) var(--space-4); }
+		.profile-with-image, .profile-details { grid-template-columns: 1fr; }
+		.profile-image { max-width: 7rem; }
 	}
 </style>

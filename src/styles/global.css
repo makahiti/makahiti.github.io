@@ -43,7 +43,10 @@
 	overflow-wrap: anywhere;
 }
 
-.blog-header ~ main.container-list > h1:has(+ .category-nav) { margin-block-end: 0; }
+.blog-header ~ main.container-list > h1:has(+ .category-nav) {
+	margin-block-end: 0;
+	border-block-start: 2px solid var(--channel-color, var(--color-accent));
+}
 
 @media (prefers-reduced-motion: no-preference) {
 	.blog-header ~ main.container-list > h1,

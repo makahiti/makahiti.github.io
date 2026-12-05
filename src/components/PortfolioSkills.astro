@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { SiteLocale } from '../config/site';
+
+interface Props { locale: SiteLocale; projects: CollectionEntry<'projects'>[]; profileSkills?: string[]; }
+const { locale, projects, profileSkills = [] } = Astro.props;
+const isEnglish = locale === 'en';
+
+const domains = [
+	{ title: isEnglish ? 'CI/CD & deployment' : 'CI/CD·배포', category: 'infra', matches: /ci\/?cd|actions|jenkins|argocd|argo cd|circleci|tekton|travis|buildkite/i },
+	{ title: isEnglish ? 'Servers & infrastructure' : '서버·인프라', category: 'dev', matches: /docker|nginx|linux|kubernetes|\bk8s\b|terraform|ansible|helm|aws|azure|google cloud|\bgcp\b|traefik|apache|cloudflare|caddy|containerd/i },
+	{ title: isEnglish ? 'Logging & monitoring' : '로그·모니터링', category: 'cs', matches: /grafana|prometheus|loki|opentelemetry|elastic|kibana|logstash|fluent|datadog|alertmanager|sentry|mattermost|jsonl/i },
+	{ title: isEnglish ? 'Data & backend' : '데이터·백엔드', category: 'ai', matches: /kafka|spark|hdfs|redis|postgres|mysql|mariadb|spring|python|node\.js|\bjava\b|\.net|fastapi|django|parquet|mongodb|rabbitmq/i },
+	{ title: isEnglish ? 'Real-time media' : '실시간 미디어', category: 'cs', matches: /livekit|webrtc|ffmpeg|rtmp|websocket/i },
+	{ title: isEnglish ? 'Game & AI' : '게임·AI', category: 'free', matches: /unity|c#|navmesh|netcode|ml-agents|onnx|unreal|godot/i },
+	{ title: isEnglish ? 'Other tools' : '기타 도구', category: undefined, matches: /./ },
+];
+
+const technologies = new Map<string, { name: string; projectCount: number }>();
+for (const project of projects) {
+	const projectSkills = new Map(project.data.techStack.map((name) => [name.trim().toLowerCase(), name.trim()]));
+	for (const [key, name] of projectSkills) {
+		if (key) technologies.set(key, { name, projectCount: (technologies.get(key)?.projectCount ?? 0) + 1 });
+	}
+}
+for (const skill of profileSkills) {
+	const name = skill.trim();
+	const key = name.toLowerCase();
+	if (key && !technologies.has(key)) technologies.set(key, { name, projectCount: 0 });
+}
+
+const ranked = [...technologies.values()].sort((a, b) => b.projectCount - a.projectCount || a.name.localeCompare(b.name, 'en'));
+const groups = domains.map((domain) => ({ ...domain, skills: [] as string[] }));
+for (const { name } of ranked) groups.find(({ matches }) => matches.test(name))?.skills.push(name);
+const visibleGroups = groups.filter(({ skills }) => skills.length > 0);
+---
+
+{visibleGroups.length > 0 && <section id="skills" class="portfolio-section" aria-labelledby="skills-title">
+	<header class="section-heading"><h2 id="skills-title">{isEnglish ? 'Technology stack' : '기술 스택'}</h2></header>
+	<div class="skill-groups">
+		{visibleGroups.map(({ title, category, skills }) => (
+			<section class="skill-group" data-category={category}>
+				<h3>{title}</h3>
+				<ul>{skills.map((name) => <li>{name}</li>)}</ul>
+			</section>
+		))}
+	</div>
+</section>}
+
+<style>
+	.skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); }
+	.skill-group { min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-block-start: 2px solid var(--channel-color, var(--color-accent)); background: var(--color-surface); }
+	.skill-group h3 { margin: 0 0 var(--space-3); padding-block-end: var(--space-2); border-block-end: 1px solid var(--color-border); font-size: var(--font-size-heading-3); }
+	.skill-group ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+	.skill-group li { min-width: 0; margin: 0; padding: .25rem .5rem; border: 1px solid var(--color-border); color: var(--color-text-primary); font-family: var(--font-family-code); font-size: var(--font-size-meta); line-height: var(--line-height-heading); overflow-wrap: anywhere; }
+</style>

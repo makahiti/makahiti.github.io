@@ -9,4 +9,4 @@ import { getPublishedPosts } from '../../../../../utils/content';
 export async function getStaticPaths() { const posts = await getPublishedPosts('en'); return BLOG_CATEGORIES.map((category) => ({ params: { category }, props: { category, posts: posts.filter((post) => post.data.category === category) } })); }
 const { category, posts } = Astro.props;
 ---
-<html lang="en"><head><BaseHead title={`${category} posts`} description={`${category} category posts`} locale="en" /></head><body><Header /><main class="container-list"><h1>{category.toUpperCase()}</h1><CategoryNav locale="en" current={category} /><PostList posts={posts} locale="en" /></main><Footer /></body></html>
+<html lang="en"><head><BaseHead title={`${category} posts`} description={`${category} category posts`} locale="en" /></head><body><Header /><main class="container-list"><h1 data-category={category}>{category.toUpperCase()}</h1><CategoryNav locale="en" current={category} /><PostList posts={posts} locale="en" /></main><Footer /></body></html>

@@ -65,15 +65,24 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			.toc-mobile summary { cursor: pointer; font-weight: var(--font-weight-semibold); }
 			.title {
 				margin-bottom: var(--space-8);
-				padding-bottom: var(--space-6);
-				border-bottom: 1px solid var(--color-border);
+				padding: clamp(1rem, 3vw, 2rem);
+				border: 1px solid var(--color-border);
+				border-block-start: 2px solid var(--channel-color, var(--color-accent));
+				background: var(--color-surface);
 			}
-			.title::before { content: ''; display: block; width: 3.5rem; height: 3px; margin-bottom: var(--space-4); background: var(--channel-color, var(--color-accent)); transform: skewX(-15deg); }
 			.title h1 {
-				margin-bottom: var(--space-3);
-				font-size: var(--font-size-post-title);
+				margin-block: var(--space-4) 0;
+				font-size: clamp(var(--font-size-post-title), 4vw, 3rem);
 				font-weight: var(--font-weight-bold);
+				line-height: var(--line-height-tight);
 				overflow-wrap: anywhere;
+			}
+			.title h1::after {
+				content: '';
+				display: block;
+				height: 2px;
+				margin-block-start: var(--space-4);
+				background: linear-gradient(90deg, var(--channel-color, var(--color-accent)) 3rem, var(--color-border) 3rem);
 			}
 			.date {
 				color: var(--color-text-secondary);
@@ -83,9 +92,10 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			.last-updated-on {
 				font-style: italic;
 			}
-			.post-meta, .tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
-			.tags { margin-top: var(--space-2); }
-			.category { color: var(--channel-color, var(--color-accent)); font-family: var(--font-family-code); font-size: var(--font-size-meta); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
+			.post-meta, .tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+			.tags { margin-top: var(--space-3); }
+			.category { display: inline-grid; min-width: 4.25rem; min-height: 24px; place-items: center; border: 1px solid var(--color-border); border-inline-start: 2px solid var(--channel-color, var(--color-accent)); color: var(--channel-color, var(--color-accent)); font-family: var(--font-family-code); font-size: var(--font-size-meta); font-weight: var(--font-weight-semibold); text-transform: uppercase; text-decoration: none; }
+			.category:hover { text-decoration: underline; }
 			.tag { color: var(--color-text-secondary); font-size: var(--font-size-meta); }
 			.reading-progress { position: fixed; inset: 0 0 auto; z-index: var(--z-overlay); width: 0; height: 3px; background: var(--channel-color, var(--color-accent)); }
 			.toc { margin-bottom: var(--space-8); padding: var(--space-4); border: 1px solid var(--color-border); }
@@ -116,14 +126,12 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			<article>
 				<div class:list={['article-grid', { 'has-toc': toc.length > 0 }]}><div class="prose">
 					<header class="title">
-						<h1>{title}</h1>
 						<div class="post-meta">
-							<span class="category">{category}</span>
-							<div class="date">
-								<FormattedDate date={pubDate} locale={lang} />
-								{updatedDate && <div class="last-updated-on">Last updated on <FormattedDate date={updatedDate} locale={lang} /></div>}
-							</div>
+							<a class="category" href={`${blogBase}/category/${category}/`}>{category}</a>
+							<span class="date"><FormattedDate date={pubDate} locale={lang} /></span>
+							{updatedDate && <span class="date last-updated-on">{lang === 'en' ? 'Last updated on' : '마지막 수정'} <FormattedDate date={updatedDate} locale={lang} /></span>}
 						</div>
+						<h1>{title}</h1>
 						{tags.length > 0 && <div class="tags">{tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
 					</header>
 					{heroImage && <figure class="hero-image"><img width="1020" height="510" src={`/content-media/${heroImage.replace(/^media\//, '')}`} alt={heroAlt} /></figure>}
