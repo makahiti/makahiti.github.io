@@ -50,6 +50,20 @@ const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 're
 			<p>{story.team} · {data.role}</p>
 			<p>{story.scope}</p>
 		</div>}
+		{story?.brief && <dl class="story-brief" aria-label={isEnglish ? 'Project at a glance' : '프로젝트 핵심 요약'}>
+			<div>
+				<dt>{isEnglish ? 'Problem' : '서비스를 만든 이유'}</dt>
+				<dd>{story.brief.problem}</dd>
+			</div>
+			<div>
+				<dt>{isEnglish ? 'My design decision' : '내가 내린 설계 결정'}</dt>
+				<dd>{story.brief.decision}</dd>
+			</div>
+			<div class="story-brief-result">
+				<dt>{isEnglish ? 'Verified result' : '검증 결과'}</dt>
+				<dd><strong>{story.brief.result.value}</strong><span>{story.brief.result.context}</span></dd>
+			</div>
+		</dl>}
 		{story && data.ownership && <details class="project-more story-ownership" id="story-contribution">
 			<summary><span>직접 맡은 일과 팀의 작업</span><span class="toggle-preview">직접 맡은 구현과 팀원이 맡은 기능을 확인할 수 있습니다.</span></summary>
 			{period && <p class="story-period">{period}</p>}
@@ -616,6 +630,33 @@ const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 're
 		--story-control: 2.75rem;
 	}
 	.project-story .project-header.with-overview { margin-bottom: .65rem; }
+	.story-brief {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr);
+		margin: clamp(1.15rem, 3vw, 1.6rem) 0 0;
+		border: 1px solid var(--color-border);
+		border-radius: .65rem;
+		background: var(--color-surface);
+	}
+	.story-brief > div { padding: var(--story-inset); }
+	.story-brief > div + div { border-inline-start: 1px solid var(--color-border); }
+	.story-brief dt {
+		margin-bottom: .4rem;
+		color: var(--color-text-primary);
+		font-family: var(--font-family-heading);
+		font-size: .95rem;
+		font-weight: 750;
+		letter-spacing: normal;
+	}
+	.story-brief dd { margin: 0; color: var(--color-text-secondary); font-size: .95rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+	.story-brief-result strong { display: block; color: var(--color-accent); font-size: clamp(1.15rem, 3vw, 1.45rem); line-height: 1.3; }
+	.story-brief-result span { display: block; margin-top: .28rem; font-size: .87rem; }
+	.project-story .story-brief + .story-ownership { margin-top: 1rem; }
+	@media (max-width: 40rem) {
+		.story-brief { grid-template-columns: minmax(0, 1fr); }
+		.story-brief > div + div { border-inline-start: 0; border-top: 1px solid var(--color-border); }
+		.story-brief dt { margin-bottom: .22rem; }
+	}
 	.project-story .story-ownership { margin: var(--story-gap) 0 0; }
 	.project-story .story-gallery { margin-block: var(--story-gap); }
 	.project-story .story-gallery :global(project-screen-gallery) { margin: 0; }
