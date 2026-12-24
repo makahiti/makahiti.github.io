@@ -59,6 +59,11 @@ const projects = defineCollection({
 					team: z.string().min(1),
 					scope: z.string().min(1),
 					problem: z.string().min(1),
+					brief: z.object({
+						problem: z.string().min(1),
+						decision: z.string().min(1),
+						result: z.object({ value: z.string().min(1), context: z.string().min(1) }),
+					}).optional(),
 					galleryHeading: z.string().min(1).optional(),
 				}).optional(),
 				detailPreviews: z.object({
