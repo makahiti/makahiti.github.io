@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>포트폴리오 · 프로젝트 흐름 도식</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,'Malgun Gothic',sans-serif;background:#0a1017;color:#edf4fa;--muted:#aec0d1} *{box-sizing:border-box} body{margin:0} main{max-width:1240px;padding:24px clamp(16px,4vw,54px);margin:auto} h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.045em;margin:0} h2{font-size:clamp(23px,3.2vw,34px);letter-spacing:-.045em;margin:7px 0} p{line-height:1.65;margin:8px 0} .header{border-bottom:1px solid #304050;padding-bottom:12px;margin-bottom:12px} .header p,.intro,.foot{color:var(--muted)} nav,.controls{display:flex;flex-wrap:wrap;gap:8px} button{cursor:pointer;background:#14222f;color:#dae7f1;border:1px solid #475c6d;border-radius:9px;min-height:44px;padding:9px 15px;font:inherit;font-weight:680} button[aria-pressed=true]{border-color:var(--mode,#7cefe1);background:#1c303a;color:var(--mode,#7cefe1)} a{color:#c8dcf0;text-underline-offset:4px} :focus-visible{outline:2px solid #fff;outline-offset:3px} article{margin-top:16px}.project-label{font-size:13px;font-weight:800;letter-spacing:.11em;color:var(--accent);margin:0}.controls{margin:12px 0 8px;align-items:center}.explanation{padding:12px 15px;border-left:3px solid var(--route);background:#14212d;min-height:0;margin:0 0 10px}.diagram{border:1px solid #304456;border-radius:15px;overflow:auto;scrollbar-color:#596e80 #101c27}.diagram svg{display:block;width:100%;height:auto;min-width:790px}.scroll-note{display:none;color:var(--muted);font-size:13px}.foot{font-size:14px;margin-top:12px}.footer-row{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:baseline}.footer-row a{font-size:14px;white-space:nowrap}@media(max-width:855px){.scroll-note{display:block}}
+text{font-family:system-ui,'Malgun Gothic',sans-serif} .zone{fill:#101b24;stroke:#2a3946} .zone-title{fill:#a7b9ca;font-size:15px;font-weight:700;letter-spacing:.04em} .node rect{fill:#172530;stroke:#415765;stroke-width:1.2}.node-title{font-size:17px;font-weight:750;fill:#f1f7fa}.node-caption{font-size:12.5px;fill:#bfd0db}.node[data-on=true] rect{stroke:var(--active,#6feeeb);stroke-width:1.5}.edge-line{fill:none;stroke:var(--route);stroke-width:2;opacity:.78;stroke-linejoin:round}.edge-label{fill:var(--route);font-size:12px;font-weight:650;paint-order:stroke;stroke:#0b141d;stroke-width:5;stroke-linejoin:round}.edge[data-on=false] .edge-line{stroke:#425564;opacity:.58}.edge[data-on=false] .edge-label{fill:#8094a5;opacity:.76}.edge[data-on=false] .packet{visibility:hidden}.node[data-on=false] rect{fill:#111c25;stroke:#2e404d}.node[data-on=false] .node-title{fill:#acbdc9}.node[data-on=false] .node-caption{fill:#91a6b6}.packet{fill:var(--route);pointer-events:none}.packet-halo{opacity:.23}@media(prefers-reduced-motion:reduce){.packet{display:none}}
+html[data-embed] main>.header,html[data-embed] main>nav{display:none}html[data-embed] main{max-width:none;padding:10px}html[data-embed=ddubi] .chart-frame{margin-top:7px}html[data-embed] .diagram svg{min-width:650px}html[data-embed] article{margin-top:0}.intro,.explanation,.foot{word-break:keep-all;overflow-wrap:anywhere}@media(min-width:674px){html[data-embed] .scroll-note{display:none}}</style></head>
+<body><main>
+<header class="header"><h1>프로젝트 흐름 도식</h1><p>경로를 선택하면 해당 연결만 강조됩니다. 점이 움직이는 방향으로 데이터와 신호의 흐름을 확인할 수 있습니다.</p></header>
+<nav aria-label="프로젝트 선택"><button type="button" data-target="ddubi" aria-controls="ddubi" aria-pressed="true">DDUBI</button><button type="button" data-target="melly" aria-controls="melly" aria-pressed="false">MELLY</button><button type="button" data-target="phone-booth" aria-controls="phone-booth" aria-pressed="false">PHONE BOOTH</button><button type="button" data-target="flex-log" aria-controls="flex-log" aria-pressed="false">FLEX LOG</button></nav>
+<article id="ddubi" data-project style="--accent:#63ebdd"  aria-labelledby="ddubi-heading">
+<p class="project-label">DDUBI</p><h2 id="ddubi-heading">같은 이벤트, 두 개의 처리 경로</h2><p class="intro">최신 교통 상황은 앱 조회에 쓰고, 원본은 장애가 나도 지정 구간을 다시 처리할 수 있게 남겼습니다.</p>
+<div class="controls" role="group" aria-label="경로와 애니메이션">
+<button type="button" data-mode="live" data-description="Spark가 Kafka 이벤트를 정제해 Redis에 저장합니다. Spring Boot는 Redis 최신값과 MySQL의 일정·기준선을 읽어 앱에 응답합니다." style="--mode:#63ebdd" aria-pressed="true">최신값</button><button type="button" data-mode="archive" data-description="Archiver도 같은 Kafka 이벤트를 따로 읽습니다. 원본은 Parquet으로 기록하고 HDFS에서 두 서버에 복제합니다." style="--mode:#ffc784" aria-pressed="false">원본 보관</button><button type="button" data-mode="replay" data-description="HDFS에서 필요한 시간대의 원본을 골라 Kafka에 다시 발행합니다. Spark가 해당 이벤트를 다시 처리합니다." style="--mode:#c9abff" aria-pressed="false">장애 복구</button>
+
+</div>
+<p class="explanation" aria-live="polite" style="--route:#63ebdd">Spark가 Kafka 이벤트를 정제해 Redis에 저장합니다. Spring Boot는 Redis 최신값과 MySQL의 일정·기준선을 읽어 앱에 응답합니다.</p>
+<p class="scroll-note">전체 도식은 좌우로 밀어서 볼 수 있습니다.</p>
+<div class="diagram" tabindex="0" role="region" aria-label="DDUBI 흐름 도식"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-labelledby="ddubi-title ddubi-desc">
+<title id="ddubi-title">DDUBI · 같은 이벤트, 두 개의 처리 경로</title><desc id="ddubi-desc">최신 교통 상황은 앱 조회에 쓰고, 원본은 장애가 나도 지정 구간을 다시 처리할 수 있게 남겼습니다. Spark가 Kafka 이벤트를 정제해 Redis에 저장합니다. Spring Boot는 Redis 최신값과 MySQL의 일정·기준선을 읽어 앱에 응답합니다. Archiver도 같은 Kafka 이벤트를 따로 읽습니다. 원본은 Parquet으로 기록하고 HDFS에서 두 서버에 복제합니다. HDFS에서 필요한 시간대의 원본을 골라 Kafka에 다시 발행합니다. Spark가 해당 이벤트를 다시 처리합니다.</desc>
+<defs><pattern id="ddubi-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#21303c" stroke-width=".65"/></pattern>
+<marker id="ddubi-live-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#63ebdd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ddubi-archive-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#ffc784" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ddubi-replay-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#c9abff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ddubi-dim-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4c6272" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<rect width="1120" height="480" rx="18" fill="#0b141d"/><rect width="1120" height="480" rx="18" fill="url(#ddubi-grid)" opacity=".48"/>
+<rect class="zone" x="22" y="54" width="700" height="381" rx="14"/><text class="zone-title" x="42" y="82">서버 1 · 수집 및 처리</text>
+<rect class="zone" x="746" y="54" width="352" height="381" rx="14"/><text class="zone-title" x="766" y="82">서버 2 · 사용자 서비스</text>
+<g class="edge" data-routes="live,archive" style="--route:#63ebdd"><path class="edge-line" d="M231 173H274" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M231 173H274" dur="1.8s" begin="0s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live,archive" style="--route:#63ebdd"><path class="edge-line" d="M462 173H506" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M462 173H506" dur="1.8s" begin="-0.43s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live,replay" style="--route:#63ebdd"><path class="edge-line" d="M601 207V254" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M601 207V254" dur="1.8s" begin="-0.86s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live,replay" style="--route:#63ebdd"><path class="edge-line" d="M696 288H774" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M696 288H774" dur="1.8s" begin="-1.29s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live" style="--route:#63ebdd"><path class="edge-line" d="M902 288H930" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M902 288H930" dur="1.8s" begin="-1.72s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live" style="--route:#63ebdd"><path class="edge-line" d="M1001 254V207" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M1001 254V207" dur="1.8s" begin="-0.34999999999999987s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="live" style="--route:#63ebdd"><path class="edge-line" d="M1001 346V322" marker-end="url(#ddubi-live-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M1001 346V322" dur="1.8s" begin="-0.78s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="archive" style="--route:#ffc784"><path class="edge-line" d="M506 188H484V363H462" marker-end="url(#ddubi-archive-arrow)"/><text class="edge-label" x="478" y="257" text-anchor="end">별도 소비</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M506 188H484V363H462" dur="1.8s" begin="-1.2099999999999997s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="archive" style="--route:#ffc784"><path class="edge-line" d="M274 380H231" marker-end="url(#ddubi-archive-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M274 380H231" dur="1.8s" begin="-1.64s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="replay" style="--route:#c9abff"><path class="edge-line" d="M48 367H34V109H601V139" marker-end="url(#ddubi-replay-arrow)"/><text class="edge-label" x="320" y="100" text-anchor="middle">지정 시간대 원본을 Kafka에 재발행</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M48 367H34V109H601V139" dur="1.8s" begin="-0.27s" repeatCount="indefinite"/></g></g>
+<g class="node" data-routes="live,archive"><rect x="48" y="139" width="183" height="68" rx="10"/><text x="62" y="168" class="node-title">공공 API</text><text x="62" y="188" class="node-caption">교통·날씨</text></g>
+<g class="node" data-routes="live,archive"><rect x="274" y="139" width="188" height="68" rx="10"/><text x="288" y="168" class="node-title">Python 수집기</text><text x="288" y="188" class="node-caption">이벤트 발행</text></g>
+<g class="node" data-routes="live,archive,replay"><rect x="506" y="139" width="190" height="68" rx="10"/><text x="520" y="168" class="node-title">Kafka</text><text x="520" y="188" class="node-caption">같은 이벤트를 분기</text></g>
+<g class="node" data-routes="live,replay"><rect x="506" y="254" width="190" height="68" rx="10"/><text x="520" y="283" class="node-title">Spark Streaming</text><text x="520" y="303" class="node-caption">최신 관측값 정제</text></g>
+<g class="node" data-routes="archive"><rect x="274" y="346" width="188" height="68" rx="10"/><text x="288" y="375" class="node-title">Archiver</text><text x="288" y="395" class="node-caption">원본을 Parquet으로 기록</text></g>
+<g class="node" data-routes="archive,replay"><rect x="48" y="346" width="183" height="68" rx="10"/><text x="62" y="375" class="node-title">HDFS</text><text x="62" y="395" class="node-caption">원본 보관 · 두 서버 복제</text></g>
+<g class="node" data-routes="live,replay"><rect x="774" y="254" width="128" height="68" rx="10"/><text x="788" y="283" class="node-title">Redis</text><text x="788" y="303" class="node-caption">최신값 저장</text></g>
+<g class="node" data-routes="live"><rect x="930" y="254" width="142" height="68" rx="10"/><text x="944" y="283" class="node-title">Spring Boot</text><text x="944" y="303" class="node-caption">Redis·MySQL 조회</text></g>
+<g class="node" data-routes="live"><rect x="930" y="139" width="142" height="68" rx="10"/><text x="944" y="168" class="node-title">Flutter 앱</text><text x="944" y="188" class="node-caption">최신 경로 확인</text></g>
+<g class="node" data-routes="live"><rect x="930" y="346" width="142" height="68" rx="10"/><text x="944" y="375" class="node-title">MySQL</text><text x="944" y="395" class="node-caption">일정·기준선</text></g>
+</svg></div>
+<div class="footer-row"><p class="foot">앱의 요청은 Nginx를 거쳐 Spring Boot에 도달합니다. 배치 적재와 모니터링은 기존 전체 운영도에서 확인할 수 있습니다.</p><a href="ddubi-flow.svg">SVG 에셋 열기</a></div>
+</article>
+<article id="melly" data-project style="--accent:#ffa9c4" hidden aria-labelledby="melly-heading">
+<p class="project-label">MELLY</p><h2 id="melly-heading">입장·통화·녹화가 연결되는 방식</h2><p class="intro">Spring Boot는 입장과 녹화 상태를 관리하고, LiveKit은 영상·음성을 중계하며, Egress는 같은 방을 MP4로 남깁니다.</p>
+<div class="controls" role="group" aria-label="경로와 애니메이션">
+<button type="button" data-mode="entry" data-description="두 브라우저가 Spring Boot에 입장을 요청합니다. Spring Boot는 입장 자격을 확인하고 해당 LiveKit 방에 접속할 토큰을 발급합니다." style="--mode:#a9c8ff" aria-pressed="true">입장</button><button type="button" data-mode="call" data-description="두 브라우저가 LiveKit에 WebRTC로 연결됩니다. LiveKit SFU가 영상·음성을 양쪽에 중계합니다." style="--mode:#63ebdd" aria-pressed="false">통화</button><button type="button" data-mode="record" data-description="녹화 동의와 슬롯 확인 후 Spring Boot가 Egress를 시작합니다. Egress는 같은 방의 영상·음성을 합성해 공유 디스크에 MP4를 쓰고, 완료 웹훅을 보냅니다." style="--mode:#ffa9c4" aria-pressed="false">녹화</button>
+
+</div>
+<p class="explanation" aria-live="polite" style="--route:#a9c8ff">두 브라우저가 Spring Boot에 입장을 요청합니다. Spring Boot는 입장 자격을 확인하고 해당 LiveKit 방에 접속할 토큰을 발급합니다.</p>
+<p class="scroll-note">전체 도식은 좌우로 밀어서 볼 수 있습니다.</p>
+<div class="diagram" tabindex="0" role="region" aria-label="MELLY 흐름 도식"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-labelledby="melly-title melly-desc">
+<title id="melly-title">MELLY · 입장·통화·녹화가 연결되는 방식</title><desc id="melly-desc">Spring Boot는 입장과 녹화 상태를 관리하고, LiveKit은 영상·음성을 중계하며, Egress는 같은 방을 MP4로 남깁니다. 두 브라우저가 Spring Boot에 입장을 요청합니다. Spring Boot는 입장 자격을 확인하고 해당 LiveKit 방에 접속할 토큰을 발급합니다. 두 브라우저가 LiveKit에 WebRTC로 연결됩니다. LiveKit SFU가 영상·음성을 양쪽에 중계합니다. 녹화 동의와 슬롯 확인 후 Spring Boot가 Egress를 시작합니다. Egress는 같은 방의 영상·음성을 합성해 공유 디스크에 MP4를 쓰고, 완료 웹훅을 보냅니다.</desc>
+<defs><pattern id="melly-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#21303c" stroke-width=".65"/></pattern>
+<marker id="melly-entry-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#a9c8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="melly-call-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#63ebdd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="melly-record-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#ffa9c4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="melly-dim-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4c6272" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<rect width="1120" height="480" rx="18" fill="#0b141d"/><rect width="1120" height="480" rx="18" fill="url(#melly-grid)" opacity=".48"/>
+<rect class="zone" x="22" y="140" width="1076" height="133" rx="14"/><text class="zone-title" x="42" y="168">실시간 통화 · 팬과 진행자의 브라우저 ↔ LiveKit</text>
+<rect class="zone" x="22" y="302" width="1076" height="133" rx="14"/><text class="zone-title" x="42" y="330">서버 녹화 · 통화와 별도 프로세스로 실행</text>
+<g class="edge" data-routes="entry" style="--route:#a9c8ff"><path class="edge-line" d="M140 190V177H423V80H465" marker-end="url(#melly-entry-arrow)" marker-start="url(#melly-entry-arrow)"/><text class="edge-label" x="414" y="69" text-anchor="middle">입장 요청 · 토큰</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M140 190V177H423V80H465" dur="1.8s" begin="0s" repeatCount="indefinite"/></g><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M140 190V177H423V80H465" dur="1.8s" begin="-0.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"/></g></g>
+<g class="edge" data-routes="entry" style="--route:#a9c8ff"><path class="edge-line" d="M655 80H843V177H980V190" marker-end="url(#melly-entry-arrow)" marker-start="url(#melly-entry-arrow)"/><text class="edge-label" x="823" y="69" text-anchor="middle">입장 요청 · 토큰</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 80H843V177H980V190" dur="1.8s" begin="-0.43s" repeatCount="indefinite"/></g><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 80H843V177H980V190" dur="1.8s" begin="-1.33s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"/></g></g>
+<g class="edge" data-routes="call" style="--route:#63ebdd"><path class="edge-line" d="M232 224H465" marker-end="url(#melly-call-arrow)" marker-start="url(#melly-call-arrow)"/><text class="edge-label" x="347" y="213" text-anchor="middle">WebRTC</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M232 224H465" dur="1.8s" begin="-0.86s" repeatCount="indefinite"/></g><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M232 224H465" dur="1.8s" begin="-1.76s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"/></g></g>
+<g class="edge" data-routes="call" style="--route:#63ebdd"><path class="edge-line" d="M655 224H888" marker-end="url(#melly-call-arrow)" marker-start="url(#melly-call-arrow)"/><text class="edge-label" x="774" y="213" text-anchor="middle">WebRTC</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 224H888" dur="1.8s" begin="-1.29s" repeatCount="indefinite"/></g><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 224H888" dur="1.8s" begin="-0.3899999999999999s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"/></g></g>
+<g class="edge" data-routes="record" style="--route:#ffa9c4"><path class="edge-line" d="M655 98H724V384H655" marker-end="url(#melly-record-arrow)"/><text class="edge-label" x="738" y="116" text-anchor="start">녹화 시작 요청</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 98H724V384H655" dur="1.8s" begin="-1.72s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="record" style="--route:#ffa9c4"><path class="edge-line" d="M560 258V350" marker-end="url(#melly-record-arrow)"/><text class="edge-label" x="547" y="294" text-anchor="end">같은 방의 트랙</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M560 258V350" dur="1.8s" begin="-0.34999999999999987s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="record" style="--route:#ffa9c4"><path class="edge-line" d="M655 403H888" marker-end="url(#melly-record-arrow)"/><text class="edge-label" x="773" y="426" text-anchor="middle">MP4 파일 쓰기</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M655 403H888" dur="1.8s" begin="-0.78s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="record" style="--route:#ffa9c4"><path class="edge-line" d="M465 367H395V98H465" marker-end="url(#melly-record-arrow)"/><text class="edge-label" x="380" y="116" text-anchor="end">완료 웹훅</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M465 367H395V98H465" dur="1.8s" begin="-1.2099999999999997s" repeatCount="indefinite"/></g></g>
+<g class="node" data-routes="entry,call"><rect x="50" y="190" width="182" height="68" rx="10"/><text x="64" y="219" class="node-title">팬 브라우저</text><text x="64" y="239" class="node-caption">카메라·마이크</text></g>
+<g class="node" data-routes="entry,record"><rect x="465" y="46" width="190" height="68" rx="10"/><text x="479" y="75" class="node-title">Spring Boot</text><text x="479" y="95" class="node-caption">입장 확인 · 토큰 발급</text></g>
+<g class="node" data-routes="call,record"><rect x="465" y="190" width="190" height="68" rx="10"/><text x="479" y="219" class="node-title">LiveKit SFU</text><text x="479" y="239" class="node-caption">영상·음성 중계</text></g>
+<g class="node" data-routes="entry,call"><rect x="888" y="190" width="182" height="68" rx="10"/><text x="902" y="219" class="node-title">진행자 브라우저</text><text x="902" y="239" class="node-caption">카메라·마이크</text></g>
+<g class="node" data-routes="record"><rect x="465" y="350" width="190" height="68" rx="10"/><text x="479" y="379" class="node-title">LiveKit Egress</text><text x="479" y="399" class="node-caption">Room Composite</text></g>
+<g class="node" data-routes="record"><rect x="888" y="350" width="182" height="68" rx="10"/><text x="902" y="379" class="node-title">공유 디스크</text><text x="902" y="399" class="node-caption">합성 영상 MP4</text></g>
+</svg></div>
+<div class="footer-row"><p class="foot">Spring Boot는 완료 웹훅과 실제 MP4를 확인한 뒤 녹화 상태를 갱신합니다.</p><a href="melly-flow.svg">SVG 에셋 열기</a></div>
+</article>
+<article id="phone-booth" data-project style="--accent:#c9b0ff" hidden aria-labelledby="phone-booth-heading">
+<p class="project-label">PHONE BOOTH</p><h2 id="phone-booth-heading">괴물 AI와 웹 전적이 실행되는 구조</h2><p class="intro">괴물의 감지와 행동을 Unity 서버에서 판정했습니다. 강화학습 실험은 순찰 방 선택에 적용했고, 경기 결과는 웹 전적과 연결했습니다.</p>
+<div class="controls" role="group" aria-label="경로와 애니메이션">
+<button type="button" data-mode="ai" data-description="서버가 소리와 시야를 판정하고 마지막 자극 위치를 기억합니다. 상태 머신이 순찰·조사·추격·수색을 결정하고, 행동 결과를 참가자에게 동기화합니다." style="--mode:#63ebdd" aria-pressed="true">게임 실행</button><button type="button" data-mode="eval" data-description="PPO는 다음 순찰 방만 골랐습니다. 후반 평균 보상 10.98은 무작위 기대값 약 10.9와 비슷해 실제 게임의 기본 순찰은 규칙 기반으로 유지했습니다." style="--mode:#c9b0ff" aria-pressed="false">강화학습 비교</button><button type="button" data-mode="web" data-description="Unity 서버가 경기 결과를 Spring Boot API로 보내면 PostgreSQL에 저장됩니다. 웹에서 같은 계정의 전적과 랭킹을 확인할 수 있습니다." style="--mode:#9fcaff" aria-pressed="false">웹 전적 연동</button>
+</div>
+<p class="explanation" aria-live="polite" style="--route:#63ebdd">서버가 소리와 시야를 판정하고 마지막 자극 위치를 기억합니다. 상태 머신이 순찰·조사·추격·수색을 결정하고, 행동 결과를 참가자에게 동기화합니다.</p>
+<p class="scroll-note">전체 도식은 좌우로 밀어서 볼 수 있습니다.</p>
+<div class="diagram" tabindex="0" role="region" aria-label="PHONE BOOTH 흐름 도식"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="phone-booth-title phone-booth-desc">
+<title id="phone-booth-title">PHONE BOOTH · 소리를 감지한 괴물이 행동하기까지</title><desc id="phone-booth-desc">괴물의 감지와 행동을 Unity 서버에서 판정했습니다. 강화학습 실험은 다음 순찰 방을 고르는 정책에만 적용했습니다. 서버가 소리와 시야를 판정하고 마지막 자극 위치를 기억합니다. 상태 머신이 순찰·조사·추격·수색을 결정하고, 행동 결과를 참가자에게 동기화합니다. PPO는 다음 순찰 방만 골랐습니다. 후반 평균 보상 10.98은 무작위 기대값 약 10.9와 비슷해 실제 게임의 기본 순찰은 규칙 기반으로 유지했습니다. 경기 종료 후 Unity 서버가 Spring Boot로 전달한 결과는 PostgreSQL에 저장되며 웹 전적과 랭킹에서 조회합니다.</desc>
+<defs><pattern id="phone-booth-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#21303c" stroke-width=".65"/></pattern>
+<marker id="phone-booth-ai-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#63ebdd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="phone-booth-eval-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#c9b0ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="phone-booth-dim-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4c6272" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="phone-booth-web-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#9fcaff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<rect width="1120" height="600" rx="18" fill="#0b141d"/><rect width="1120" height="600" rx="18" fill="url(#phone-booth-grid)" opacity=".48"/>
+<rect class="zone" x="22" y="53" width="1076" height="190" rx="14"/><text class="zone-title" x="42" y="81">실제 플레이 · Unity 서버가 판정</text>
+<rect class="zone" x="22" y="278" width="1076" height="166" rx="14"/><text class="zone-title" x="42" y="306">별도 실험 · 다음 순찰 방 선택 정책 비교</text>
+<g class="edge" data-routes="ai" style="--route:#63ebdd"><path class="edge-line" d="M212 154H258" marker-end="url(#phone-booth-ai-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M212 154H258" dur="1.8s" begin="0s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="ai" style="--route:#63ebdd"><path class="edge-line" d="M423 154H469" marker-end="url(#phone-booth-ai-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M423 154H469" dur="1.8s" begin="-0.43s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="ai" style="--route:#63ebdd"><path class="edge-line" d="M649 154H695" marker-end="url(#phone-booth-ai-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M649 154H695" dur="1.8s" begin="-0.86s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="ai" style="--route:#63ebdd"><path class="edge-line" d="M856 154H901" marker-end="url(#phone-booth-ai-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M856 154H901" dur="1.8s" begin="-1.29s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="eval" style="--route:#c9b0ff"><path class="edge-line" d="M170 343V320H644V365H716" marker-end="url(#phone-booth-eval-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M170 343V320H644V365H716" dur="2.7s" begin="-1.72s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="eval" style="--route:#c9b0ff"><path class="edge-line" d="M590 391H716" marker-end="url(#phone-booth-eval-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M590 391H716" dur="1.8s" begin="-0.34999999999999987s" repeatCount="indefinite"/></g></g>
+<g class="node" data-routes="ai"><rect x="47" y="120" width="165" height="68" rx="10"/><text x="61" y="149" class="node-title">플레이어 자극</text><text x="61" y="169" class="node-caption">소리·시야</text></g>
+<g class="node" data-routes="ai"><rect x="258" y="120" width="165" height="68" rx="10"/><text x="272" y="149" class="node-title">감지·기억</text><text x="272" y="169" class="node-caption">마지막 자극 위치</text></g>
+<g class="node" data-routes="ai"><rect x="469" y="120" width="180" height="68" rx="10"/><text x="483" y="149" class="node-title">상태 머신</text><text x="483" y="169" class="node-caption">순찰·조사·추격·수색</text></g>
+<g class="node" data-routes="ai"><rect x="695" y="120" width="161" height="68" rx="10"/><text x="709" y="149" class="node-title">행동 실행</text><text x="709" y="169" class="node-caption">NavMesh 이동·공격</text></g>
+<g class="node" data-routes="ai"><rect x="901" y="120" width="172" height="68" rx="10"/><text x="915" y="149" class="node-title">게임 클라이언트</text><text x="915" y="169" class="node-caption">NGO로 상태 동기화</text></g>
+<g class="node" data-routes="eval"><rect x="47" y="343" width="245" height="68" rx="10"/><text x="61" y="372" class="node-title">PPO 학습</text><text x="61" y="392" class="node-caption">평균 보상 10.82 → 10.98</text></g>
+<g class="node" data-routes="eval"><rect x="357" y="343" width="233" height="68" rx="10"/><text x="371" y="372" class="node-title">무작위 기준</text><text x="371" y="392" class="node-caption">기대 보상 약 10.9</text></g>
+<g class="node" data-routes="eval"><rect x="716" y="343" width="357" height="68" rx="10"/><text x="730" y="372" class="node-title">규칙 기반 순찰 유지</text><text x="730" y="392" class="node-caption">실험에서 뚜렷한 보상 차이를 확인하기 어려웠음</text></g>
+<rect class="zone" x="22" y="459" width="1076" height="126" rx="14"/><text class="zone-title" x="42" y="485">서비스 연동 · 경기 종료 뒤 기록 저장 및 조회</text>
+<g class="node" data-routes="web"><rect x="45" y="502" width="183" height="66" rx="9"/><text class="node-title" x="57" y="529">Unity 서버</text><text class="node-caption" x="57" y="551">경기 종료 결과</text></g>
+<g class="node" data-routes="web"><rect x="293" y="502" width="196" height="66" rx="9"/><text class="node-title" x="305" y="529">Spring Boot API</text><text class="node-caption" x="305" y="551">결과 수신</text></g>
+<g class="node" data-routes="web"><rect x="554" y="502" width="194" height="66" rx="9"/><text class="node-title" x="566" y="529">PostgreSQL</text><text class="node-caption" x="566" y="551">계정별 결과 저장</text></g>
+<g class="node" data-routes="web"><rect x="813" y="502" width="260" height="66" rx="9"/><text class="node-title" x="825" y="529">웹 전적·랭킹</text><text class="node-caption" x="825" y="551">Spring API로 조회</text></g>
+<g class="edge" data-routes="web" style="--route:#9fcaff"><path class="edge-line" d="M228 535H293" marker-end="url(#phone-booth-web-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M228 535H293" dur="1.95s" begin="0.00s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="web" style="--route:#9fcaff"><path class="edge-line" d="M489 535H554" marker-end="url(#phone-booth-web-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M489 535H554" dur="1.95s" begin="-0.34s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="web" style="--route:#9fcaff"><path class="edge-line" d="M748 535H813" marker-end="url(#phone-booth-web-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M748 535H813" dur="1.95s" begin="-0.68s" repeatCount="indefinite"/></g></g></svg></div>
+<div class="footer-row"><p class="foot">ONNX를 Unity 서버에 연동해 추론은 검증했습니다. 순찰 정책을 비교하는 실험은 실제 게임의 AI 실행 경로와 별개입니다.</p><a href="phone-booth-flow.svg">SVG 에셋 열기</a></div>
+</article>
+<noscript><p>경로 선택에는 JavaScript가 필요합니다. 개별 도식은 <a href="ddubi-flow.svg">DDUBI</a>, <a href="melly-flow.svg">MELLY</a>, <a href="phone-booth-flow.svg">PHONE BOOTH</a>에서 열 수 있습니다.</p></noscript>
+<article id="flex-log" data-project style="--accent:#63ebdd" hidden aria-labelledby="flex-log-heading">
+<p class="project-label">FLEX LOG</p><h2 id="flex-log-heading">소비 기록이 추천 이력으로 남기까지</h2>
+<p class="intro">Django에서 월별 소비 분석과 예·적금 추천을 나눴습니다. 추천 이력에는 실제 상품 옵션까지 남깁니다.</p>
+<div class="controls" role="group" aria-label="경로와 애니메이션"><button type="button" data-mode="analysis" data-description="Django는 한 달의 지출을 총액과 카테고리별 합계·건수로 요약합니다. GMS가 소비 패턴과 절약 팁을 생성하면 결과를 저장합니다." style="--mode:#63ebdd" aria-pressed="true">월별 분석</button><button type="button" data-mode="recommend" data-description="저장한 분석 결과와 DB에 있는 FinLife 예·적금 후보를 GMS에 보냅니다. Django가 응답의 상품 ID로 후보를 찾아, 같은 상품의 옵션 ID와 추천 이유를 이력으로 남깁니다." style="--mode:#9fcaff" aria-pressed="false">상품 추천</button><button type="button" data-mode="fallback" data-description="분석은 서버 규칙으로 소비 패턴과 위험도를 계산합니다. 추천은 등록 상품 중에서 규칙으로 후보를 고르며, 후보가 없으면 화면에 안내합니다." style="--mode:#ffc483" aria-pressed="false">AI 응답 실패</button></div>
+<p class="explanation" aria-live="polite" style="--route:#63ebdd">Django는 한 달의 지출을 총액과 카테고리별 합계·건수로 요약합니다. GMS가 소비 패턴과 절약 팁을 생성하면 결과를 저장합니다.</p>
+<p class="scroll-note">전체 도식은 좌우로 밀어서 볼 수 있습니다.</p>
+<div class="diagram" tabindex="0" role="region" aria-label="Flex Log 데이터 흐름 도식"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 488" width="1120" height="488" role="img" aria-labelledby="flex-log-title flex-log-desc"><title id="flex-log-title">Flex Log · AI 소비 분석과 예·적금 추천</title><desc id="flex-log-desc">Django는 한 달의 지출을 총액과 카테고리별 합계·건수로 요약합니다. GMS가 소비 패턴과 절약 팁을 생성하면 결과를 저장합니다. 저장한 분석 결과와 DB에 있는 FinLife 예·적금 후보를 GMS에 보냅니다. Django가 응답의 상품 ID로 후보를 찾아, 같은 상품의 옵션 ID와 추천 이유를 이력으로 남깁니다. 분석은 서버 규칙으로 소비 패턴과 위험도를 계산합니다. 추천은 등록 상품 중에서 규칙으로 후보를 고르며, 후보가 없으면 화면에 안내합니다.</desc>
+<defs><pattern id="flex-log-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#21303c" stroke-width=".65"/></pattern><marker id="flex-log-analysis-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#63ebdd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="flex-log-recommend-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#9fcaff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="flex-log-fallback-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#ffc483" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="flex-log-dim-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#4c6272" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<rect width="1120" height="488" rx="18" fill="#0b141d"/><rect width="1120" height="488" rx="18" fill="url(#flex-log-grid)" opacity=".48"/>
+<rect class="zone" x="22" y="43" width="1076" height="125" rx="14"/><text class="zone-title" x="42" y="69">월별 분석 · 소비 기록을 요약해 AI로 전달</text>
+<rect class="zone" x="22" y="191" width="1076" height="126" rx="14"/><text class="zone-title" x="42" y="217">상품 추천 · 분석 결과와 DB 상품 후보를 연결</text>
+<rect class="zone" x="22" y="350" width="1076" height="123" rx="14"/><text class="zone-title" x="42" y="376">AI 응답을 사용할 수 없을 때 · Django 규칙으로 처리</text>
+<g class="edge" data-routes="analysis" style="--route:#63ebdd"><path class="edge-line" d="M214 119H259" marker-end="url(#flex-log-analysis-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M214 119H259" dur="1.95s" begin="0.00s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="analysis" style="--route:#63ebdd"><path class="edge-line" d="M440 119H489" marker-end="url(#flex-log-analysis-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M440 119H489" dur="1.95s" begin="-0.34s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="analysis" style="--route:#63ebdd"><path class="edge-line" d="M660 119H712" marker-end="url(#flex-log-analysis-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M660 119H712" dur="1.95s" begin="-0.68s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="recommend" style="--route:#9fcaff"><path class="edge-line" d="M214 268H259" marker-end="url(#flex-log-recommend-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M214 268H259" dur="1.95s" begin="-1.02s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="recommend" style="--route:#9fcaff"><path class="edge-line" d="M440 268H489" marker-end="url(#flex-log-recommend-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M440 268H489" dur="1.95s" begin="-1.36s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="recommend" style="--route:#9fcaff"><path class="edge-line" d="M660 268H712" marker-end="url(#flex-log-recommend-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M660 268H712" dur="1.95s" begin="-1.70s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="recommend" style="--route:#9fcaff"><path class="edge-line" d="M889 268H936" marker-end="url(#flex-log-recommend-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M889 268H936" dur="1.95s" begin="-2.04s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="recommend" style="--route:#9fcaff"><path class="edge-line" d="M800 152V183H575V235" marker-end="url(#flex-log-recommend-arrow)"/><text class="edge-label" x="687" y="174" text-anchor="middle">분석 결과</text><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M800 152V183H575V235" dur="3.3s" begin="-2.38s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="fallback" style="--route:#ffc483"><path class="edge-line" d="M216 426H258" marker-end="url(#flex-log-fallback-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M216 426H258" dur="1.95s" begin="-2.72s" repeatCount="indefinite"/></g></g>
+<g class="edge" data-routes="fallback" style="--route:#ffc483"><path class="edge-line" d="M755 426H799" marker-end="url(#flex-log-fallback-arrow)"/><g class="packet"><circle r="8" class="packet-halo"/><circle r="3.7"/><animateMotion path="M755 426H799" dur="1.95s" begin="-3.06s" repeatCount="indefinite"/></g></g>
+<g class="node" data-routes="analysis"><rect x="44" y="86" width="170" height="66" rx="9"/><text class="node-title" x="56" y="113">Vue 소비 기록</text><text class="node-caption" x="56" y="135">사진·금액·카테고리</text></g>
+<g class="node" data-routes="analysis"><rect x="259" y="86" width="181" height="66" rx="9"/><text class="node-title" x="271" y="113">Django 월별 집계</text><text class="node-caption" x="271" y="135">총액·카테고리별 합계</text></g>
+<g class="node" data-routes="analysis"><rect x="489" y="86" width="171" height="66" rx="9"/><text class="node-title" x="501" y="113">GMS 소비 분석</text><text class="node-caption" x="501" y="135">패턴·절약 팁</text></g>
+<g class="node" data-routes="analysis,recommend"><rect x="712" y="86" width="177" height="66" rx="9"/><text class="node-title" x="724" y="113">저장된 분석</text><text class="node-caption" x="724" y="135">추천 입력으로 재사용</text></g>
+<g class="node" data-routes="recommend"><rect x="44" y="235" width="170" height="66" rx="9"/><text class="node-title" x="56" y="262">FinLife API</text><text class="node-caption" x="56" y="284">예금·적금 상품</text></g>
+<g class="node" data-routes="recommend"><rect x="259" y="235" width="181" height="66" rx="9"/><text class="node-title" x="271" y="262">DB 상품 후보</text><text class="node-caption" x="271" y="284">상품 ID·옵션</text></g>
+<g class="node" data-routes="recommend"><rect x="489" y="235" width="171" height="66" rx="9"/><text class="node-title" x="501" y="262">GMS 상품 추천</text><text class="node-caption" x="501" y="284">상품 ID·추천 이유</text></g>
+<g class="node" data-routes="recommend"><rect x="712" y="235" width="177" height="66" rx="9"/><text class="node-title" x="724" y="262">Django 추천 이력</text><text class="node-caption" x="724" y="284">상품·옵션·추천 이유</text></g>
+<g class="node" data-routes="recommend"><rect x="936" y="235" width="140" height="66" rx="9"/><text class="node-title" x="948" y="262">Vue 추천 화면</text><text class="node-caption" x="948" y="284">기간·금리 조회</text></g>
+<g class="node" data-routes="fallback"><rect x="44" y="393" width="172" height="66" rx="9"/><text class="node-title" x="56" y="432">분석 응답 실패</text></g>
+<g class="node" data-routes="fallback"><rect x="258" y="393" width="258" height="66" rx="9"/><text class="node-title" x="270" y="420">규칙 기반 분석</text><text class="node-caption" x="270" y="442">소비 패턴·위험도 계산</text></g>
+<g class="node" data-routes="fallback"><rect x="567" y="393" width="188" height="66" rx="9"/><text class="node-title" x="579" y="432">추천 응답 실패</text></g>
+<g class="node" data-routes="fallback"><rect x="799" y="393" width="277" height="66" rx="9"/><text class="node-title" x="811" y="420">규칙 기반 추천</text><text class="node-caption" x="811" y="442">등록 상품 선택 또는 안내</text></g>
+</svg></div>
+<div class="footer-row"><a href="flex-log-flow.svg">SVG 에셋 열기</a></div>
+</article></main>
+<script>
+const projects=[...document.querySelectorAll('[data-project]')];
+const projectButtons=[...document.querySelectorAll('[data-target]')];
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function syncMotion(){
+ for(const project of projects){
+  const svg=project.querySelector('svg');
+  if(reduceMotion.matches || project.hidden) svg.pauseAnimations();
+  else svg.unpauseAnimations();
+ }
+}
+function selectMode(project, button){
+ const mode=button.dataset.mode;
+ const tone=button.style.getPropertyValue('--mode');
+ for(const candidate of project.querySelectorAll('[data-mode]')) candidate.setAttribute('aria-pressed',String(candidate===button));
+ const explanation=project.querySelector('.explanation');
+ explanation.textContent=button.dataset.description;
+ explanation.style.setProperty('--route',tone);
+ const svg=project.querySelector('svg');
+ svg.style.setProperty('--active',tone);
+ for(const element of svg.querySelectorAll('[data-routes]')){
+  const on=element.dataset.routes.split(',').includes(mode);
+  element.dataset.on=String(on);
+  if(element.classList.contains('edge')){
+   element.style.setProperty('--route',tone);
+   const path=element.querySelector('.edge-line');
+   const marker='url(#'+project.id+'-'+(on?mode:'dim')+'-arrow)';
+   path.setAttribute('marker-end',marker);
+   if(path.hasAttribute('marker-start')) path.setAttribute('marker-start',marker);
+  }
+ }
+}
+for(const button of projectButtons) button.addEventListener('click',()=>{
+ for(const candidate of projectButtons) candidate.setAttribute('aria-pressed',String(candidate===button));
+ for(const project of projects) project.hidden=project.id!==button.dataset.target;
+ syncMotion();
+});
+for(const project of projects){
+ for(const button of project.querySelectorAll('[data-mode]')) button.addEventListener('click',()=>selectMode(project,button));
+ selectMode(project,project.querySelector('[data-mode]'));
+}
+reduceMotion.addEventListener('change',syncMotion);
+syncMotion();
+</script><script>
+const embedName=new URLSearchParams(location.search).get('embed');
+if(embedName&&[...document.querySelectorAll('[data-project]')].some(panel=>panel.id===embedName)){
+ document.documentElement.dataset.embed=embedName;
+ [...document.querySelectorAll('[data-target]')].find(button=>button.dataset.target===embedName).click();
+ if(parent!==window)new ResizeObserver(()=>parent.postMessage({type:'portfolio-asset-height',height:document.querySelector('main').offsetHeight},location.origin)).observe(document.querySelector('main'));
+}
+</script></body></html>

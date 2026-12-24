@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-labelledby="title desc">
+<title id="title">DDUBI MySQL binlog 용량 회수</title><desc id="desc">정리 전 54GB를 전체 막대로 놓으면 즉시 회수한 19.9GB는 전체 길이의 36.9%입니다.</desc>
+<style>text{font-family:system-ui,'Malgun Gothic',sans-serif}.muted{fill:#a3bbce}.strong{fill:#f1f8ff;font-weight:780}#recovered-fill{transform-box:fill-box;transform-origin:left center;animation:space-recovered 6s cubic-bezier(.18,.8,.25,1) infinite}#recovered-value{animation:value-reveal 6s ease infinite}@keyframes space-recovered{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}@keyframes value-reveal{0%,9%{opacity:0}20%,100%{opacity:1}}@media(prefers-reduced-motion:reduce){#recovered-fill,#recovered-value{animation:none}}</style>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#304451" stroke-width=".65"/></pattern><clipPath id="bar"><rect x="60" y="189" width="780" height="64" rx="12"/></clipPath></defs>
+<rect width="900" height="390" rx="19" fill="#0d1923"/><rect width="900" height="390" rx="19" fill="url(#grid)" opacity=".25"/>
+<text x="60" y="61" class="muted" font-size="18" font-weight="700">MYSQL BINLOG</text>
+<text x="60" y="111" class="strong" font-size="32">오래된 로그 정리로 확보한 공간</text>
+<text x="60" y="158" fill="#6df3d8" font-size="19" font-weight="750">즉시 회수</text>
+<text x="840" y="158" text-anchor="end" class="muted" font-size="19" font-weight="700">정리 전 binlog 총량</text>
+<g clip-path="url(#bar)"><path d="M60 189h780v64H60Z" fill="#263e50"/><path id="recovered-fill" d="M60 189h287.444v64H60Z" fill="#6df3d8"/></g>
+<rect x="60" y="189" width="780" height="64" rx="12" fill="none" stroke="#7291a5"/>
+<text id="recovered-value" x="82" y="232" fill="#052c28" font-size="31" font-weight="820">19.9 GB</text>
+<text x="818" y="232" text-anchor="end" class="strong" font-size="31">54 GB</text>
+<path d="M60 263v8m195-8v8m195-8v8m195-8v8m195-8v8" stroke="#758fa4"/>
+<g class="muted" font-size="15" text-anchor="middle"><text x="60" y="296">0</text><text x="255" y="296">13.5</text><text x="450" y="296">27</text><text x="645" y="296">40.5</text><text x="840" y="296">54 GB</text></g>
+<text x="60" y="348" fill="#6df3d8" font-size="19" font-weight="700">전체의 약 36.9% 회수</text>
+<text x="840" y="348" class="muted" text-anchor="end" font-size="17">binlog 보존기간 30일 → 1일</text>
+</svg>

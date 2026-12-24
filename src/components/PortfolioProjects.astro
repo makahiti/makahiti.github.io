@@ -16,19 +16,10 @@ const slides = projects.toSorted((a, b) =>
 <section id="projects" class="portfolio-section" aria-labelledby="projects-title" data-project-carousel>
 	<header class="section-heading">
 		<h2 id="projects-title">{isEnglish ? 'Projects' : '프로젝트'}</h2>
-		{slides.length > 1 && (
-			<div class="carousel-controls" data-carousel-controls hidden>
-				<span class="slide-count" data-slide-count aria-live="polite">1 / {slides.length}</span>
-				<button type="button" data-previous aria-label={isEnglish ? 'Previous project' : '이전 프로젝트'} aria-controls="project-slides">
-					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="1.5" /></svg>
-				</button>
-				<button type="button" data-next aria-label={isEnglish ? 'Next project' : '다음 프로젝트'} aria-controls="project-slides">
-					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" /></svg>
-				</button>
-			</div>
-		)}
+		{slides.length > 1 && <span class="slide-count" data-slide-count hidden>1 / {slides.length}</span>}
 	</header>
 	{slides.length ? (
+		<div class="carousel-window">
 		<ul id="project-slides" class="project-slides" tabindex={slides.length > 1 ? 0 : undefined}>
 			{slides.map(({ data }, index) => {
 				const screen = data.service?.screen;
@@ -51,53 +42,100 @@ const slides = projects.toSorted((a, b) =>
 				);
 			})}
 		</ul>
+		{slides.length > 1 && <div class="carousel-controls" data-carousel-controls hidden>
+			<button type="button" data-previous aria-label={isEnglish ? 'Previous project' : '이전 프로젝트'} aria-controls="project-slides">
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
+				<button type="button" data-next aria-label={isEnglish ? 'Next project' : '다음 프로젝트'} aria-controls="project-slides">
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
+		</div>}
+		</div>
 	) : <p>{isEnglish ? 'There are no published projects yet.' : '아직 공개된 프로젝트가 없습니다.'}</p>}
 </section>
 
 <script>
-	for (const carousel of document.querySelectorAll('[data-project-carousel]')) {
-		const track = carousel.querySelector<HTMLElement>('.project-slides');
-		const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]');
-		const previous = controls?.querySelector<HTMLButtonElement>('[data-previous]');
-		const next = controls?.querySelector<HTMLButtonElement>('[data-next]');
-		const count = controls?.querySelector<HTMLElement>('[data-slide-count]');
-		if (!track || !controls || !previous || !next || !count) continue;
+    const interval = 3_000;
+    for (const carousel of document.querySelectorAll<HTMLElement>('[data-project-carousel]')) {
+        const track = carousel.querySelector<HTMLElement>('.project-slides');
+        const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]');
+        const previous = controls?.querySelector<HTMLButtonElement>('[data-previous]');
+        const next = controls?.querySelector<HTMLButtonElement>('[data-next]');
+        const count = carousel.querySelector<HTMLElement>('[data-slide-count]');
+        if (!track || !controls || !previous || !next || !count) continue;
 
-		const total = track.children.length;
-		const currentIndex = () => Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
-		const syncControls = () => {
-			const index = currentIndex();
-			const position = `${index + 1} / ${total}`;
-			if (count.textContent !== position) count.textContent = position;
-			previous.setAttribute('aria-disabled', String(index === 0));
-			next.setAttribute('aria-disabled', String(index === total - 1));
-		};
-		const move = (delta: number) => {
-			const index = currentIndex() + delta;
-			if (index >= 0 && index < total) track.scrollTo({ left: index * track.clientWidth });
-		};
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        const total = track.children.length;
+        let timer: number | undefined;
+        let hovering = false;
+        let dragging = false;
+        let visible = false;
+        const currentIndex = () => Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
 
-		controls.hidden = false;
-		syncControls();
-		previous.addEventListener('click', () => move(-1));
-		next.addEventListener('click', () => move(1));
-		track.addEventListener('scroll', syncControls, { passive: true });
-		track.addEventListener('keydown', (event) => {
-			if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-			event.preventDefault();
-			move(event.key === 'ArrowLeft' ? -1 : 1);
-		});
-		new ResizeObserver(syncControls).observe(track);
-	}
+        const syncControls = () => {
+            const index = currentIndex();
+            const position = `${index + 1} / ${total}`;
+            if (count.textContent !== position) count.textContent = position;
+            controls.toggleAttribute('data-no-cover', !track.children[index]?.querySelector('.project-monitor'));
+        };
+        const schedule = () => {
+            window.clearTimeout(timer);
+            if (!visible || hovering || dragging || document.hidden || reducedMotion.matches || carousel.contains(document.activeElement)) return;
+            timer = window.setTimeout(() => move(1), interval);
+        };
+        const move = (delta: number) => {
+            const from = currentIndex();
+            const index = (from + delta + total) % total;
+            const wrap = Math.abs(index - from) > 1;
+            track.scrollTo({ left: index * track.clientWidth, behavior: wrap || reducedMotion.matches ? 'instant' : 'smooth' });
+            schedule();
+        };
+        const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            schedule();
+        };
+
+        controls.hidden = false;
+        count.hidden = false;
+        syncControls();
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        track.addEventListener('scroll', syncControls, { passive: true });
+        track.addEventListener('wheel', (event) => {
+            if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) schedule();
+        }, { passive: true });
+        track.addEventListener('keydown', (event) => {
+            if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+            event.preventDefault();
+            move(event.key === 'ArrowLeft' ? -1 : 1);
+        });
+        carousel.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovering = true; schedule(); } });
+        carousel.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { hovering = false; schedule(); } });
+        track.addEventListener('pointerdown', () => { dragging = true; schedule(); });
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+        carousel.addEventListener('focusin', schedule);
+        carousel.addEventListener('focusout', () => queueMicrotask(schedule));
+        document.addEventListener('visibilitychange', schedule);
+        reducedMotion.addEventListener('change', schedule);
+        new ResizeObserver(syncControls).observe(track);
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            schedule();
+        }, { threshold: .25 }).observe(track);
+    }
 </script>
 
 <style>
-	.carousel-controls { display: flex; align-items: center; gap: var(--space-2); }
-	.carousel-controls[hidden] { display: none; }
-	.slide-count { margin-inline-end: var(--space-2); color: var(--color-text-secondary); font: var(--font-size-meta) var(--font-family-code); font-variant-numeric: tabular-nums; white-space: nowrap; }
-	.carousel-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; }
-	.carousel-controls button[aria-disabled='true'] { opacity: .45; }
-	.carousel-controls button:not([aria-disabled='true']):hover { color: var(--color-accent); border-color: currentColor; }
+    .carousel-window { --slide-gap: clamp(1.25rem, 4vw, 3rem); position: relative; }
+    .carousel-controls { position: absolute; inset-block-start: .125rem; inset-inline-start: .125rem; width: calc((100% - .25rem - var(--slide-gap)) * .5918367); aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(.4rem, 1.15vw, .85rem); z-index: 2; pointer-events: none; }
+    .carousel-controls[data-no-cover] { position: static; width: 100%; height: auto; aspect-ratio: auto; padding: 0; }
+    .carousel-controls[hidden], .slide-count[hidden] { display: none; }
+    .slide-count { color: var(--color-text-secondary); font: var(--font-size-meta) var(--font-family-code); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .carousel-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; pointer-events: auto; background: rgb(9 15 20 / 92%); color: #f2fbfd; border: 1px solid #65909a; border-radius: .5rem; }
+    .carousel-controls button:hover, .carousel-controls button:focus-visible { color: #9df8f0; border-color: currentColor; }
+
 	.project-slides {
 		display: grid;
 		grid-auto-flow: column;
@@ -112,8 +150,9 @@ const slides = projects.toSorted((a, b) =>
 	}
 	@media (prefers-reduced-motion: no-preference) { .project-slides { scroll-behavior: smooth; } }
 	.project-slide { display: grid; align-content: start; min-width: 0; margin: 0; padding: .125rem .125rem var(--space-4); scroll-snap-align: start; }
-	.slide-with-cover { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(1.25rem, 4vw, 3rem); }
+	.slide-with-cover { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: var(--slide-gap); }
 	.project-monitor {
+        align-self: start;
 		padding: clamp(.375rem, 1vw, .75rem);
 		border: 1px solid #3b332f;
 		border-radius: .6rem;
@@ -137,6 +176,6 @@ const slides = projects.toSorted((a, b) =>
 	.project-role span { padding-inline-start: .75rem; border-inline-start: 1px solid var(--color-accent); color: var(--color-text-primary); }
 	.project-link { display: inline-flex; gap: var(--space-3); align-items: center; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-accent); color: var(--color-text-primary); font-size: var(--font-size-menu); text-decoration: none; }
 	.project-link:hover, .project-link span { color: var(--color-accent); }
-	@media (max-width: 43rem) { .slide-with-cover { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 43rem) { .slide-with-cover { grid-template-columns: minmax(0, 1fr); } .carousel-controls { width: calc(100% - .25rem); } }
 	@media (max-width: 26rem) { .slide-count { margin-inline-end: 0; } }
 </style>

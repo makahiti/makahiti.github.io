@@ -2,6 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import ProjectService from './ProjectService.astro';
 import ProjectScreenGallery from './ProjectScreenGallery.astro';
+import PortfolioReadingFlow from './PortfolioReadingFlow.astro';
+import { introFlows, caseFlows } from './portfolioReadingFlows';
 
 interface Props { project: CollectionEntry<'projects'>; }
 
@@ -21,6 +23,23 @@ const listingCases = overview && featuredCase ? [featuredCase, ...otherCases] : 
 const hasResults = data.metrics.length > 0 || data.achievements.length > 0;
 const ResultsWrapper = story ? 'section' : overview && hasResults ? 'details' : 'div';
 const AchievementsWrapper = story ? 'details' : 'section';
+const visualCases: Record<string, { path: string; title: string }> = {
+ 'deploy-upstream-502': { path: 'cases/?embed=melly', title: 'Nginx 요청 경로와 502 복구' },
+ 'relay-disconnect': { path: 'cases/?embed=relay', title: 'Relay 접속 관측 시간 비교' },
+ 'health-check': { path: 'cases/?embed=ddubi', title: '백엔드 헬스체크 개편' },
+ 'mysql-binlog': { path: 'service/?embed=ddubi', title: 'MySQL binlog 회수량' },
+ 'recommendation-product-option': { path: 'cases/?embed=flex', title: 'Flex Log 추천 이유와 실제 가입 옵션' },
+};
+const visualFor = (item: (typeof data.caseStudies)[number]) =>
+ item.navigation ? visualCases[item.navigation.id] : undefined;
+const hasMellyTimeline = !isEnglish && data.title === 'MELLY';
+const introVideo = !isEnglish ? ({
+    melly: { source: 'media/melly/team-intro.mp4', poster: 'media/melly/archive/melly-fan-dashboard-desktop.png', label: 'MELLY 팀 소개 영상' },
+    'phone-booth': { source: 'media/phonebooth/team-intro.mp4', poster: 'media/gameplay-01.webp', label: 'PHONE BOOTH 팀 소개 영상' },
+} as const)[data.slug as 'melly' | 'phone-booth'] : undefined;
+const hasFlexPreview = !isEnglish && data.slug === 'flex-log' && !!data.cover;
+const introSteps = isEnglish ? undefined : introFlows[data.slug];
+const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 'recommendation-product-option']);
 ---
 
 <article class:list={['project-detail', { 'project-story': story }]}>
@@ -45,20 +64,47 @@ const AchievementsWrapper = story ? 'details' : 'section';
 	</header>
 
 	{story && data.serviceGallery && <div class="story-gallery" id="story-gallery">
-		<ProjectScreenGallery gallery={data.serviceGallery} thumbnails heading={story.galleryHeading ?? '실제 앱 이용 흐름'} />
+		{hasFlexPreview ? <>
+            <figure class="flex-service-preview">
+                {data.cover && <img src={mediaPath(data.cover)} width="1287" height="916" alt="Flex Log 사진 소비 기록 피드" />}
+                <figcaption>
+                    <strong>사진으로 남긴 소비를 AI 분석으로</strong>
+                    <p>월별 지출을 요약하고, 예·적금 추천에서 실제 가입 기간과 금리를 조회할 수 있게 했습니다.</p>
+                    <div><a href="#flex-ai-flow">AI 분석과 추천 흐름 보기</a> · <a href="#recommendation-product-option">추천 결과 예시</a></div>
+                </figcaption>
+            </figure>
+            <details class="project-more"><summary>AI 구현 자료 보기</summary><ProjectScreenGallery gallery={data.serviceGallery} thumbnails heading={story.galleryHeading ?? '실제 앱 이용 흐름'} /></details>
+        </> : hasMellyTimeline ? <>
+            <iframe class="portfolio-asset" data-portfolio-asset src="/portfolio-assets/service/?embed=melly" title="MELLY 팬과 진행자의 팬미팅 타임라인" loading="lazy"></iframe>
+            <details class="project-more"><summary>서비스 화면 전체 보기</summary><ProjectScreenGallery gallery={data.serviceGallery} thumbnails heading={story.galleryHeading ?? '실제 앱 이용 흐름'} /></details>
+        </> : <ProjectScreenGallery gallery={data.serviceGallery} thumbnails heading={story.galleryHeading ?? '실제 앱 이용 흐름'} />}
 	</div>}
 
-	{story && (data.github || data.demo) && <nav class="project-links story-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
+	{introVideo && <section class="project-intro-video" id="team-intro-video" aria-labelledby="team-intro-video-title">
+        <h2 id="team-intro-video-title">{introVideo.label}</h2>
+        <video width="1280" height="720" controls playsinline preload="none" poster={mediaPath(introVideo.poster)} aria-labelledby="team-intro-video-title">
+            <source src={mediaPath(introVideo.source)} type="video/mp4" />
+            <a href={mediaPath(introVideo.source)}>소개 영상 열기</a>
+        </video>
+    </section>}
+    {story && (data.github || data.demo) && <nav class="project-links story-links" aria-label={isEnglish ? 'Project links' : '프로젝트 링크'}>
 		{data.github && <a href={data.github}>GitHub <span aria-hidden="true">↗</span></a>}
 		{data.demo && <a href={data.demo}>{isEnglish ? 'Live demo' : '데모'} <span aria-hidden="true">↗</span></a>}
 	</nav>}
 
 	{story && overview && <section class="story-introduction" aria-label="개발 배경과 기술 선택">
-		<h2 id="story-goal">목표</h2>
-		<p>{story.problem}</p>
-		<h2 id="story-design">설계</h2>
-		<p>{overview.decision}</p>
-	</section>}
+        {introSteps ? <>
+            <h2 id="story-goal">목표와 설계</h2>
+            <PortfolioReadingFlow steps={introSteps} label="개발 배경과 주요 설계 선택" />
+            <details class="reading-notes" id="story-design">
+                <summary>개발 배경과 설계 근거</summary>
+                <div class="reading-notes-body"><p>{story.problem}</p><p>{overview.decision}</p></div>
+            </details>
+        </> : <>
+            <h2 id="story-goal">목표</h2><p>{story.problem}</p>
+            <h2 id="story-design">설계</h2><p>{overview.decision}</p>
+        </>}
+    </section>}
 
 	{overview && !story && <section class="project-lead-panel">
 		<dl class="project-lead">
@@ -160,28 +206,42 @@ const AchievementsWrapper = story ? 'details' : 'section';
 					<div><dt>{isEnglish ? 'Result' : '검증 결과'}</dt><dd>{featuredCase.result}</dd></div>
 				</dl>
 			</section>}
-			<div class="case-study-list">{listingCases.map((item, index) => <details id={item.navigation?.id}>
+			<div class="case-study-list">{listingCases.map((item, index) => { const visual = visualFor(item); const caseId = item.navigation?.id ?? ''; const steps = isEnglish ? undefined : caseFlows[caseId]; const hasVisualSummary = !isEnglish && (visual || steps || caseId === 'recommendation-rates'); return <details id={item.navigation?.id}>
 				<summary><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{item.title}</strong><small>{item.summary}</small></span><i aria-hidden="true"></i></summary>
 				<div class="case-study-body">
-					{item.comparison && <table class="case-comparison">
+                    {steps && !visual && <PortfolioReadingFlow steps={steps} label="원인부터 검증까지" parallel={caseId === 'memory-incidents'} />}
+                    {visual && !isEnglish && <iframe class="portfolio-asset" data-portfolio-asset src={`/portfolio-assets/${visual.path}`} title={visual.title} loading="lazy"></iframe>}
+					{item.navigation?.id === 'recommendation-rates' && item.comparison && <ol class="asset-steps rate-cases" aria-label={item.comparison.caption}>
+                        {item.comparison.rows.map(([label, value]) => <li><strong>{label}</strong><span>→ {value}</span></li>)}
+                    </ol>}
+                    {item.comparison && !comparisonsInVisuals.has(item.navigation?.id ?? '') && item.navigation?.id !== 'recommendation-rates' && <details class="reading-notes"><summary>{isEnglish ? 'Measurements and conditions' : item.comparison.caption}</summary><table class="case-comparison">
 						<caption>{item.comparison.caption}</caption>
 						<thead><tr>{item.comparison.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
 						<tbody>{item.comparison.rows.map(([label, ...values]) => <tr>
 							<th scope="row">{label}</th>{values.map((value) => <td>{value}</td>)}
 						</tr>)}</tbody>
-					</table>}
+					</table></details>}
 					{item.figure && <figure class="case-figure">
 						<a href={mediaPath(item.figure.image)} aria-label={item.figure.alt + " 확대"}>
 							<img src={mediaPath(item.figure.image)} alt={item.figure.alt} loading="lazy" />
 						</a>
 						<figcaption>{item.figure.caption}</figcaption>
 					</figure>}
-					<div><h3>{isEnglish ? 'Problem' : '상황·원인'}</h3><p>{item.problem}</p></div>
-					<div><h3>{isEnglish ? 'Action' : '판단·조치'}</h3><p>{item.action}</p></div>
-					<div><h3>{isEnglish ? 'Result' : '검증 결과'}</h3><p>{item.result}</p></div>
+					{hasVisualSummary ? <details class="reading-notes">
+                        <summary>상황·조치·검증 상세</summary>
+                        <div class="reading-notes-body">
+                            <div><h3>상황·원인</h3><p>{item.problem}</p></div>
+                            <div><h3>판단·조치</h3><p>{item.action}</p></div>
+                            <div><h3>검증 결과</h3><p>{item.result}</p></div>
+                        </div>
+                    </details> : <>
+                        <div><h3>{isEnglish ? 'Problem' : '상황·원인'}</h3><p>{item.problem}</p></div>
+                        <div><h3>{isEnglish ? 'Action' : '판단·조치'}</h3><p>{item.action}</p></div>
+                        <div><h3>{isEnglish ? 'Result' : '검증 결과'}</h3><p>{item.result}</p></div>
+                    </>}
 					{item.evidence.length ? <ul class="case-evidence">{item.evidence.map((evidence) => <li>{evidence}</li>)}</ul> : null}
 				</div>
-			</details>)}</div>
+			</details>})}</div>
 		</section>}
 
 		{!overview && !data.service && data.architecture && <section class="detail-section"><h2>{isEnglish ? 'Architecture' : '아키텍처'}</h2><p>{data.architecture}</p></section>}
@@ -196,6 +256,22 @@ const AchievementsWrapper = story ? 'details' : 'section';
 </article>
 
 <script>
+    for (const flow of document.querySelectorAll<HTMLElement>('[data-reading-tabs]')) {
+        const buttons = [...flow.querySelectorAll<HTMLButtonElement>('[data-reading-target]')];
+        const tracks = [...flow.querySelectorAll<HTMLElement>('[data-reading-panel]')];
+        for (const button of buttons) button.addEventListener('click', () => {
+            for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
+            for (const track of tracks) track.hidden = track.id !== button.dataset.readingTarget;
+        });
+    }
+    window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin || event.data?.type !== 'portfolio-asset-height') return;
+        const height = event.data.height;
+        if (typeof height !== 'number' || !Number.isFinite(height) || height < 1 || height > 1600) return;
+        for (const frame of document.querySelectorAll<HTMLIFrameElement>('[data-portfolio-asset]')) {
+            if (frame.contentWindow === event.source) frame.style.height = `${Math.ceil(height) + 8}px`;
+        }
+    });
 	for (const story of document.querySelectorAll<HTMLElement>('.project-story')) {
 		const revealTarget = (hash: string, focus = false) => {
 			if (!hash.startsWith('#')) return;
@@ -290,6 +366,71 @@ const AchievementsWrapper = story ? 'details' : 'section';
 </script>
 
 <style>
+    .project-intro-video { margin: 1rem 0 1.65rem; }
+    .project-intro-video h2 { margin: 0 0 .6rem; font-size: clamp(1.05rem, 3vw, 1.35rem); }
+    .project-intro-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; display: block; border: 1px solid var(--color-border, #354b5e); border-radius: .7rem; background: #0a0d10; }
+
+    .project-detail :global(.reading-flow) { margin:.7rem 0; }
+    .project-detail :global(.reading-flow-buttons) { display:flex; flex-wrap:wrap; gap:.35rem; margin:0 0 .55rem; }
+    .project-detail :global(.reading-flow-buttons button) { min-height:40px; padding:.32rem .58rem; border:1px solid #597181; border-radius:.4rem; background:#192b38; color:#eff7fc; font-size:.86rem; }
+    .project-detail :global(.reading-flow-buttons button[aria-pressed="true"]) { color:#a3f3e4; border-color:#a3f3e4; }
+    .project-detail :global(.reading-flow-track) { display:grid; grid-template-columns:repeat(var(--reading-count,3),minmax(0,1fr)); gap:1.4rem; list-style:none; padding:0; margin:.42rem 0; }
+    .project-detail :global(.reading-flow-track[hidden]) { display:none; }
+    .project-detail :global(.reading-flow-track > li) { position:relative; margin:0; min-width:0; padding:.63rem .64rem; display:grid; align-content:start; gap:.24rem; border:1px solid #486477; border-radius:.48rem; background:#152734; color:#c4d6e2; word-break:keep-all; overflow-wrap:anywhere; font-size:.88rem; line-height:1.5; }
+    .project-detail :global(.reading-flow-track strong) { color:#eff8fd; font-size:.94rem; }
+    .project-detail :global(.reading-flow-track > li:not(:last-child)::after), .project-detail :global(.reading-flow-track > li:not(:last-child)::before) { content:''; pointer-events:none; position:absolute; left:calc(100% + 2px); color:#83e9d8; top:50%; }
+    .project-detail :global(.reading-flow-track > li:not(:last-child)::after) { width:1.23rem; height:.48rem; transform:translateY(-50%); background:currentColor; clip-path:polygon(0 41%,75% 41%,75% 0,100% 50%,75% 100%,75% 59%,0 59%); opacity:.62; }
+    .project-detail :global(.reading-flow-track > li:not(:last-child)::before) { z-index:1; width:.3rem; height:.3rem; border-radius:50%; background:currentColor; box-shadow:0 0 .45rem currentColor; animation:reading-flow-packet 3.8s ease-in-out infinite; }
+    .project-detail :global(.reading-flow-track > li:nth-child(2)::before) { animation-delay:.5s; }
+    @keyframes reading-flow-packet { 0% { opacity:0; transform:translate(0,-50%); } 7% { opacity:1; } 29% { opacity:1; transform:translate(.95rem,-50%); } 40%,100% { opacity:0; transform:translate(.95rem,-50%); } }
+    .project-detail :global(.reading-flow-branches > li:not(:last-child)::before), .project-detail :global(.reading-flow-branches > li:not(:last-child)::after) { display:none; }
+    .project-detail :global(.reading-flow-branches) { gap:.55rem; }
+    .project-detail :global(.reading-flow-branches > li) { animation:reading-branch 6s ease infinite; }
+    .project-detail :global(.reading-flow-branches > li:nth-child(2)) { animation-delay:1s; }
+    .project-detail :global(.reading-flow-branches > li:nth-child(3)) { animation-delay:2s; }
+    @keyframes reading-branch { 0%,22%,100% { border-color:#486477; } 10% { border-color:#83e9d8; } }
+    .project-detail :global(.reading-notes) { margin:.55rem 0; border-top:1px solid var(--color-border); padding:.3rem 0 .1rem; }
+    .project-detail :global(.reading-notes > summary) { font-size:.88rem; font-weight:650; padding:.35rem 0; cursor:pointer; color:var(--color-text-secondary); }
+    .project-detail :global(.reading-notes-body) { padding:.25rem 0 .4rem; display:grid; gap:.6rem; }
+    @media(max-width:38rem) {
+        .project-detail :global(.reading-flow-track) { grid-template-columns:1fr; gap:1rem; }
+        .project-detail :global(.reading-flow-branches) { gap:.45rem; }
+        .project-detail :global(.reading-flow-track > li:not(:last-child)::after) { left:1rem; top:calc(100% + .32rem); transform:rotate(90deg); width:.75rem; }
+        .project-detail :global(.reading-flow-track > li:not(:last-child)::before) { display:none; }
+    }
+    @media(prefers-reduced-motion:reduce) { .project-detail :global(.reading-flow-track > li:not(:last-child)::before), .project-detail :global(.reading-flow-branches > li) { animation:none; } }
+
+    .flex-service-preview { margin: 1rem 0 .55rem; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:1rem; align-items:center; padding:.8rem; background:#131d25; border:1px solid #365164; border-radius:.75rem; color:#eff7fb; }
+    .flex-service-preview img { display:block; width:100%; height:auto; border-radius:.45rem; }
+    .flex-service-preview figcaption { min-width:0; line-height:1.55; }
+    .flex-service-preview figcaption strong { font-size:clamp(1rem,3vw,1.3rem); color:#e9c872; }
+    .flex-service-preview figcaption p { margin:.35rem 0 .6rem; color:#c1d1db; }
+    .flex-service-preview figcaption a { color:#9cf3e0; }
+    .project-detail :global(.asset-steps) { --motion-tone:#7eead4; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); list-style:none; margin:.85rem 0; padding:0; gap:.5rem; }
+    .project-detail :global(.asset-steps > li) { --step-delay:0s; padding:.7rem; margin:0; display:grid; grid-template-rows:auto 1fr; gap:.25rem; border:1px solid #486176; border-radius:.55rem; background:#142432; color:#cedfea; font-size:.88rem; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere; animation:portfolio-step 8s var(--step-delay) infinite; }
+    .project-detail :global(.asset-steps > li:nth-child(2)) { --step-delay:1.35s; }
+    .project-detail :global(.asset-steps > li:nth-child(3)) { --step-delay:2.7s; }
+    .project-detail :global(.asset-steps > li:nth-child(4)) { --step-delay:4.05s; }
+    .project-detail :global(.asset-steps strong) { color:#f0fafc; font-size:.98rem; }
+    @keyframes portfolio-step { 0%,28%,100% { border-color:#486176; } 7%,16% { border-color:var(--motion-tone); } }
+    .project-detail :global(.asset-branches) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.65rem; margin:.72rem 0; }
+    .project-detail :global(.asset-branches > div) { padding:.45rem .6rem; border-left:2px solid #678e9f; }
+    .project-detail :global(.asset-branches dt) { font-weight:750; }
+    .project-detail :global(.asset-branches dd) { margin:.22rem 0 0; }
+    .project-detail :global(.asset-rewards) { display:grid; gap:.55rem; padding:.75rem; margin:.9rem 0; border:1px solid #486176; border-radius:.55rem; background:#142432; color:#eff7fc; }
+    .project-detail :global(.asset-rewards figcaption) { color:#c4dae8; text-align:start; margin:0; }
+    .project-detail :global(.asset-reward-row) { display:grid; grid-template-columns:minmax(6.15rem,.7fr) minmax(3rem,1fr) auto; align-items:center; gap:.4rem; font-size:.86rem; }
+    .project-detail :global(.asset-reward-row i) { position:relative; height:4px; background:#4b667a; border-radius:3px; }
+    .project-detail :global(.asset-reward-row i::after) { content:''; position:absolute; top:50%; left:var(--dot); width:.65rem; height:.65rem; border-radius:50%; background:#ceb6ff; animation:portfolio-dot 6s ease-in-out infinite; transform:translate(-50%,-50%); }
+    .project-detail :global(.asset-reward-row.reference i::after) { background:#82ebd6; }
+    .project-detail :global(.asset-reward-row strong) { min-width:3.1em; text-align:right; }
+    @keyframes portfolio-dot { 0%,22%,100% { opacity:1; } 10% { opacity:.55; } }
+    .rate-cases li span { color:#a5ebd9; font-family:var(--font-family-code); }
+    @media(max-width:36rem) { .flex-service-preview { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:reduce) { .project-detail :global(.asset-steps > li), .project-detail :global(.asset-reward-row i::after) { animation:none; } }
+
+    .project-detail :global(.portfolio-asset) { display: block; width: 100%; height: 470px; background: #0b141d; border: 1px solid var(--color-border, #354b5e); border-radius: 12px; color-scheme: dark; margin: .65rem 0; }
+
 	.project-detail { min-width: 0; }
 	.project-hero-frame { margin: 0 0 var(--space-10); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); }
 	.project-hero { width: 100%; height: 100%; object-fit: cover; }
@@ -430,18 +571,18 @@ const AchievementsWrapper = story ? 'details' : 'section';
 	.case-studies { max-width: var(--width-prose); margin-top: var(--space-16); }
 	.case-studies > h2 { margin-bottom: var(--space-3); }
 	.case-study-list { border-top: 1px solid var(--color-border); }
-	.case-study-list details { border-bottom: 1px solid var(--color-border); }
-	.case-study-list summary { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; gap: var(--space-4); align-items: start; padding-block: var(--space-5); cursor: pointer; list-style: none; }
-	.case-study-list summary::-webkit-details-marker { display: none; }
-	.case-study-list summary > span:first-child { color: var(--color-accent); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
-	.case-study-list summary > span:nth-child(2) { display: grid; gap: var(--space-2); }
-	.case-study-list summary strong { font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); }
-	.case-study-list summary small { color: var(--color-text-secondary); font-size: var(--font-size-menu); line-height: 1.6; }
-	.case-study-list summary i { position: relative; width: 1rem; height: 1rem; margin-top: .2rem; }
-	.case-study-list summary i::before, .case-study-list summary i::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-accent); transition: transform var(--duration-normal) var(--ease-standard); }
-	.case-study-list summary i::after { transform: rotate(90deg); }
-	.case-study-list details[open] summary i::after { transform: rotate(0); }
-	.case-study-list summary:hover strong { color: var(--color-accent); }
+	.case-study-list > details { border-bottom: 1px solid var(--color-border); }
+	.case-study-list > details > summary { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 1.25rem; gap: var(--space-4); align-items: start; padding-block: var(--space-5); cursor: pointer; list-style: none; }
+	.case-study-list > details > summary::-webkit-details-marker { display: none; }
+	.case-study-list > details > summary > span:first-child { color: var(--color-accent); font-family: var(--font-family-code); font-size: var(--font-size-meta); }
+	.case-study-list > details > summary > span:nth-child(2) { display: grid; gap: var(--space-2); }
+	.case-study-list > details > summary strong { font-family: var(--font-family-heading); font-size: var(--font-size-heading-3); }
+	.case-study-list > details > summary small { color: var(--color-text-secondary); font-size: var(--font-size-menu); line-height: 1.6; }
+	.case-study-list > details > summary i { position: relative; width: 1rem; height: 1rem; margin-top: .2rem; }
+	.case-study-list > details > summary i::before, .case-study-list > details > summary i::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-accent); transition: transform var(--duration-normal) var(--ease-standard); }
+	.case-study-list > details > summary i::after { transform: rotate(90deg); }
+	.case-study-list > details[open] > summary i::after { transform: rotate(0); }
+	.case-study-list > details > summary:hover strong { color: var(--color-accent); }
 	.case-study-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: 0 0 var(--space-7) 4rem; overflow-wrap: anywhere; }
 	.case-study-body h3 { margin-bottom: var(--space-2); color: var(--color-text-secondary); font-family: var(--font-family-code); font-size: var(--font-size-meta); letter-spacing: .04em; text-transform: uppercase; }
 	.case-study-body p { margin: 0; line-height: var(--line-height-body); }
@@ -483,13 +624,13 @@ const AchievementsWrapper = story ? 'details' : 'section';
 	.project-story .story-ownership .ownership { margin: 0 var(--story-inset) var(--story-inset); }
 	.project-story .story-ownership .ownership h3 { font-family: var(--font-family-heading); font-size: 1rem; }
 	.project-story .story-ownership .ownership section { padding-inline: var(--story-inset); }
-	.project-story :is(.project-more, .case-study-list details),
+	.project-story :is(.project-more, .case-study-list > details),
 	.project-story .project-body :global(.project-topic) {
 		border: 1px solid var(--color-border);
 		border-radius: .65rem;
 		background: var(--color-surface);
 	}
-	.project-story :is(.project-more, .case-study-list details)[open],
+	.project-story :is(.project-more, .case-study-list > details)[open],
 	.project-story .project-body :global(.project-topic[open]) {
 		border-inline-start-color: var(--color-accent);
 	}
@@ -497,7 +638,7 @@ const AchievementsWrapper = story ? 'details' : 'section';
 	.project-story .project-body :global(.project-topic[open]) { padding: 0 var(--story-inset) var(--story-inset); }
 	.project-story .project-body :global(.project-topic[open] > summary) { margin-inline: calc(-1 * var(--story-inset)); }
 	.project-story .project-body :global(.project-topic > :last-child) { margin-bottom: 0; }
-	.project-story :is(.project-more, .case-study-list details) > summary,
+	.project-story :is(.project-more, .case-study-list > details) > summary,
 	.project-story .project-body :global(.project-topic > summary) {
 		position: relative;
 		display: block;
@@ -511,11 +652,11 @@ const AchievementsWrapper = story ? 'details' : 'section';
 		font-family: var(--font-family-heading);
 		font-size: var(--font-size-heading-3);
 	}
-	.project-story .case-study-list summary > span:first-child,
-	.project-story .case-study-list summary i { display: none; }
-	.project-story .case-study-list summary > span:nth-child(2) { gap: .3rem; }
-	.project-story .case-study-list summary strong { line-height: 1.4; }
-	.project-story :is(.project-more, .case-study-list details) > summary::after,
+	.project-story .case-study-list > details > summary > span:first-child,
+	.project-story .case-study-list > details > summary i { display: none; }
+	.project-story .case-study-list > details > summary > span:nth-child(2) { gap: .3rem; }
+	.project-story .case-study-list > details > summary strong { line-height: 1.4; }
+	.project-story :is(.project-more, .case-study-list > details) > summary::after,
 	.project-story .project-body :global(.project-topic > summary::after) {
 		content: '+' / '';
 		position: absolute;
@@ -531,7 +672,7 @@ const AchievementsWrapper = story ? 'details' : 'section';
 		color: var(--color-accent);
 		font: 500 1.6rem / 1 var(--font-family-code);
 	}
-	.project-story :is(.project-more, .case-study-list details)[open] > summary::after,
+	.project-story :is(.project-more, .case-study-list > details)[open] > summary::after,
 	.project-story .project-body :global(.project-topic[open] > summary::after) { content: '−' / ''; }
 	.project-story summary:hover::after,
 	.project-story .project-body :global(.project-topic > summary:hover::after) {
@@ -546,7 +687,7 @@ const AchievementsWrapper = story ? 'details' : 'section';
 	.project-story .project-body :global(:is(section, details)[id]) { scroll-margin-block-start: 5.25rem; }
 	.project-story details[id]:target,
 	.project-story .project-body :global(.project-topic:target) { border-color: var(--color-accent); }
-	.project-story .case-study-list details { scroll-margin-block-start: 5.25rem; }
+	.project-story .case-study-list > details { scroll-margin-block-start: 5.25rem; }
 
 	.project-section-toolbar {
 		position: sticky;

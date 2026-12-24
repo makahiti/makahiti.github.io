@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>포트폴리오 · 서비스 시각화</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,'Malgun Gothic',sans-serif;background:#0b121a;color:#edf5fd;--line:#344c60;--muted:#acc2d2;--ink:#142331;--accent:#75efd2}*{box-sizing:border-box}body{margin:0}main{max-width:1150px;margin:auto;padding:17px clamp(15px,4vw,44px) 32px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}h2{font-size:clamp(23px,3.5vw,36px);letter-spacing:-.05em}p{line-height:1.55}button,a{touch-action:manipulation}button{min-height:42px;padding:7px 12px;border:1px solid #4a6377;border-radius:7px;background:#182a39;color:#f0f7ff;font:inherit;font-size:14px;font-weight:670;cursor:pointer}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#20343f}button:disabled{opacity:.54;cursor:default}a{color:#a5d9f6;text-underline-offset:3px}:focus-visible{outline:2px solid #fff;outline-offset:3px}[hidden]{display:none!important}nav,.steps,.frame-tools,.lab-actions,.chart-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}nav{padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:15px}.hint{font-size:14px;color:var(--muted)}.steps{margin:11px 0 8px}.steps button{flex:1;white-space:nowrap}.steps button span{margin-right:4px;opacity:.75}.frame-tools{justify-content:space-between;margin:7px 0}.views{display:flex;gap:6px;flex-wrap:wrap}.views button{min-height:38px}.screen-wrap{width:fit-content;max-width:100%;margin-inline:auto;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#101a24}.screen-wrap .shot{display:block;border:0;border-radius:0;padding:0;width:100%;background:#101a24}.shot img{display:block;width:auto;max-width:100%;height:auto;max-height:57vh;object-fit:contain}.screen-wrap figcaption{display:flex;gap:6px 18px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;padding:9px 13px;border-top:1px solid var(--line);background:#142331}.screen-wrap figcaption small{color:var(--muted);font-size:13px}dialog{padding:12px;background:#101c29;color:#f1f5fb;border:1px solid var(--line);border-radius:12px;width:min(94vw,1240px)}dialog::backdrop{background:#000c}dialog header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}dialog img{display:block;width:100%;max-height:80vh;object-fit:contain}.chart-tools{margin-top:9px}.chart-frame{max-width:900px;margin-top:12px;border:1px solid var(--line);border-radius:15px;overflow:hidden}.chart-frame svg{width:100%;height:auto;display:block}.chart-summary{margin-top:8px}.chart-summary strong{color:var(--accent)}#phone{--accent:#b5a0ff;--journey-border:#3b3a52}#phone .journey-lead{color:var(--muted);margin-top:5px;font-size:15px}#phone .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:19px 0 0;list-style:none;border-block:1px solid var(--journey-border)}#phone .story>li{position:relative;padding:15px 17px 18px;min-width:0;border-inline-start:1px solid var(--journey-border)}#phone .story>li:first-child{border-inline-start:0;padding-inline-start:0}#phone .story>li:last-child{padding-inline-end:0}#phone .story>li::before{content:'';position:absolute;top:-2px;left:0;right:0;height:3px;background:var(--accent);opacity:0}#phone .story>li:first-child::before{animation:focus-first 8s linear infinite}#phone .story>li:last-child::before{animation:focus-second 8s linear infinite}@keyframes focus-first{0%,44%{opacity:1}49%,100%{opacity:0}}@keyframes focus-second{0%,48%,100%{opacity:0}52%,96%{opacity:1}}#phone .story-step{font-size:12px;font-weight:740;letter-spacing:.03em;color:#bcb2dc}#phone .story h3{font-size:21px;letter-spacing:-.04em;margin:4px 0 6px}#phone .story p{color:#c2cbdc;font-size:14px}#phone .story .why{color:#f0eafb;font-weight:680}#phone .scene-figure{display:block;width:100%;height:116px;margin:11px 0 10px;overflow:visible}#phone .scene-figure text{font:600 11px system-ui,'Malgun Gothic',sans-serif;fill:#e0d9ef}#phone .room-selected{animation:select-room 8s ease-in-out infinite}#phone .bridge-out{animation:send-reward 8s ease-in-out infinite}#phone .bridge-back{animation:return-policy 8s ease-in-out infinite}@keyframes select-room{0%,8%,44%,100%{fill:#403665;stroke:#c5b3f1}17%,32%{fill:#66549c;stroke:#ede1ff}}@keyframes send-reward{0%,49%,67%,100%{opacity:0}50%{opacity:1;transform:translateX(-55px)}66%{opacity:1;transform:translateX(55px)}}@keyframes return-policy{0%,69%,91%,100%{opacity:0}70%{opacity:1;transform:translateX(55px)}90%{opacity:1;transform:translateX(-55px)}}#phone .decision{display:grid;grid-template-columns:minmax(0,.73fr) minmax(0,1.27fr);gap:11px 24px;margin-top:15px;padding:11px 0 13px;border-bottom:1px solid var(--journey-border)}#phone .decision h3{font-size:17px;letter-spacing:-.02em}#phone .decision p{font-size:14px;color:#c2cbdc}#phone .decision strong{color:#eee5ff}#phone .score{display:block;color:#d8c9ff;font-weight:740;font-size:20px;margin-top:4px}#phone p{word-break:keep-all;overflow-wrap:anywhere}@media(max-width:745px){#phone .story{grid-template-columns:1fr}#phone .story>li{border-inline-start:0;padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.64fr);gap:0 10px;border-bottom:1px solid var(--journey-border)}#phone .story>li:last-child{border-bottom:0}#phone .story .scene-figure{grid-column:2;grid-row:1/5;margin:0;height:auto;align-self:center}#phone .story h3{font-size:18px}#phone .decision{grid-template-columns:1fr}}@media(max-width:390px){#phone .story>li{grid-template-columns:1fr}#phone .story .scene-figure{grid-column:auto;grid-row:auto;max-width:250px;max-height:105px}}@media(max-width:680px){main{padding-top:12px}.steps{gap:4px}.steps button{flex:1 0 26%;padding:5px 7px;min-height:38px}.frame-tools{gap:5px}.shot img{max-height:none}.chart-summary{font-size:14px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#phone .learning-layout{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,2.13fr);gap:20px;margin-top:18px}#phone .study-proof{padding:12px 14px 14px;border:1px solid #4a575f;border-radius:9px;background:#141f26}#phone .study-proof h3{margin:4px 0;font-size:20px;letter-spacing:-.035em}#phone .study-proof p{font-size:14px;color:#c2cbdc}#phone .study-proof .study-label{color:#a5e9cf;font-weight:760;font-size:12px}#phone .study-proof .scene-figure{margin:6px 0;height:94px}#phone .study-proof button{margin-top:11px}#phone .game-proof{min-width:0}#phone .game-proof>h3{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:baseline;font-size:16px}#phone .game-proof .story{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}#phone .game-proof .story>li{padding-top:12px}#phone .game-proof .story .scene-figure{height:102px}#phone-video video{display:block;width:100%;max-height:74vh;background:#060b11}#phone-video .video-caption{color:var(--muted);margin-top:8px;font-size:14px}@media(max-width:780px){#phone .learning-layout{grid-template-columns:1fr;gap:14px}#phone .study-proof .scene-figure{height:76px;width:min(100%,190px)}#phone .game-proof .story{grid-template-columns:1fr}#phone .game-proof .story .scene-figure{height:auto;max-height:102px}}html[data-embed] main>h1,html[data-embed] main>nav{display:none}html[data-embed] main{max-width:none;padding:10px}html[data-embed=ddubi] .chart-frame{margin-top:7px}html[data-embed] .diagram svg{min-width:650px}html[data-embed] article{margin-top:0}.device-views{display:flex;gap:5px;flex-wrap:wrap}.device-views[hidden]{display:none}.device-views button{min-height:38px}.frame-tools{justify-content:flex-start}.frame-tools #open-zoom{margin-inline-start:auto}.shot img[data-display="tall"]{width:min(100%,62rem);aspect-ratio:16/9;object-fit:cover;object-position:top}.shot img[data-display="mobile"]{width:min(100%,390px);aspect-ratio:390/600;object-fit:cover;object-position:top}#zoom[data-scroll="true"]{max-height:90vh;overflow:auto}#zoom[data-scroll="true"] img{width:auto;max-width:100%;max-height:none;margin:0 auto}#zoom[data-scroll="true"] header{position:sticky;top:-12px;background:#101c29;padding-block:5px;z-index:1}</style></head>
+<body><main><h1>서비스 시각화</h1>
+<nav aria-label="시안 선택"><button type="button" data-target="melly" aria-pressed="true" aria-controls="melly">MELLY · 팬미팅</button><button type="button" data-target="ddubi" aria-pressed="false" aria-controls="ddubi">DDUBI · 용량 회수</button><button type="button" data-target="phone" aria-pressed="false" aria-controls="phone">PHONE BOOTH · GPU 학습</button></nav>
+<section id="melly" style="--accent:#ffb4c9" data-panel aria-labelledby="melly-title">
+<h2 id="melly-title">팬미팅은 이렇게 진행됩니다</h2>
+<div class="steps" role="group" aria-label="팬미팅 단계"><button type="button" data-stage="0" aria-pressed="true"><span>1</span>서비스 홈</button><button type="button" data-stage="1" aria-pressed="false"><span>2</span>계정 준비</button><button type="button" data-stage="2" aria-pressed="false"><span>3</span>팬 대시보드</button><button type="button" data-stage="3" aria-pressed="false"><span>4</span>신청</button><button type="button" data-stage="4" aria-pressed="false"><span>5</span>대기</button><button type="button" data-stage="5" aria-pressed="false"><span>6</span>입장 준비</button><button type="button" data-stage="6" aria-pressed="false"><span>7</span>통화·녹화</button><button type="button" data-stage="7" aria-pressed="false"><span>8</span>종료·파일</button></div>
+<p class="hint" id="step-detail"></p>
+<div class="frame-tools"><div class="views" role="group" aria-label="현재 단계의 화면"></div><div class="device-views" role="group" aria-label="화면 기기" hidden><button type="button" data-device="desktop" aria-pressed="true">PC</button><button type="button" data-device="mobile" aria-pressed="false">모바일</button></div><button type="button" id="open-zoom">원본 확대</button></div>
+<figure class="screen-wrap"><button type="button" class="shot" aria-label="현재 서비스 화면 확대"><img id="current-shot" src="/content-media/melly/archive/melly-landing-desktop.png" alt="당시 MELLY 서비스 홈"></button><figcaption><strong id="shot-title">서비스 홈</strong><small id="shot-source">2026.11.27 웹 캡처</small></figcaption></figure>
+</section>
+<section id="ddubi" data-panel hidden aria-labelledby="ddubi-title">
+<h2 id="ddubi-title">binlog 54GB 중 19.9GB 회수</h2>
+<p class="hint">압축 전체 백업을 복구 기준으로 정하고, binlog 보존기간을 30일에서 1일로 줄였습니다.</p>
+<div class="chart-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-labelledby="title desc">
+<title id="title">DDUBI MySQL binlog 용량 회수</title><desc id="desc">정리 전 54GB를 전체 막대로 놓으면 즉시 회수한 19.9GB는 전체 길이의 36.9%입니다.</desc>
+<style>text{font-family:system-ui,'Malgun Gothic',sans-serif}.muted{fill:#a3bbce}.strong{fill:#f1f8ff;font-weight:780}#recovered-fill{transform-box:fill-box;transform-origin:left center;animation:space-recovered 6s cubic-bezier(.18,.8,.25,1) infinite}#recovered-value{animation:value-reveal 6s ease infinite}@keyframes space-recovered{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}@keyframes value-reveal{0%,9%{opacity:0}20%,100%{opacity:1}}@media(prefers-reduced-motion:reduce){#recovered-fill,#recovered-value{animation:none}}</style>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#304451" stroke-width=".65"/></pattern><clipPath id="bar"><rect x="60" y="189" width="780" height="64" rx="12"/></clipPath></defs>
+<rect width="900" height="390" rx="19" fill="#0d1923"/><rect width="900" height="390" rx="19" fill="url(#grid)" opacity=".25"/>
+<text x="60" y="61" class="muted" font-size="18" font-weight="700">MYSQL BINLOG</text>
+<text x="60" y="111" class="strong" font-size="32">오래된 로그 정리로 확보한 공간</text>
+<text x="60" y="158" fill="#6df3d8" font-size="19" font-weight="750">즉시 회수</text>
+<text x="840" y="158" text-anchor="end" class="muted" font-size="19" font-weight="700">정리 전 binlog 총량</text>
+<g clip-path="url(#bar)"><path d="M60 189h780v64H60Z" fill="#263e50"/><path id="recovered-fill" d="M60 189h287.444v64H60Z" fill="#6df3d8"/></g>
+<rect x="60" y="189" width="780" height="64" rx="12" fill="none" stroke="#7291a5"/>
+<text id="recovered-value" x="82" y="232" fill="#052c28" font-size="31" font-weight="820">19.9 GB</text>
+<text x="818" y="232" text-anchor="end" class="strong" font-size="31">54 GB</text>
+<path d="M60 263v8m195-8v8m195-8v8m195-8v8m195-8v8" stroke="#758fa4"/>
+<g class="muted" font-size="15" text-anchor="middle"><text x="60" y="296">0</text><text x="255" y="296">13.5</text><text x="450" y="296">27</text><text x="645" y="296">40.5</text><text x="840" y="296">54 GB</text></g>
+<text x="60" y="348" fill="#6df3d8" font-size="19" font-weight="700">전체의 약 36.9% 회수</text>
+<text x="840" y="348" class="muted" text-anchor="end" font-size="17">binlog 보존기간 30일 → 1일</text>
+</svg></div>
+<p class="chart-summary">정리 전 <strong>54GB</strong> 중 <strong>19.9GB</strong>를 즉시 회수했습니다. 전체의 약 <strong>36.9%</strong>입니다.</p>
+<div class="chart-tools"><a href="ddubi-binlog.svg">SVG 에셋 열기</a></div>
+</section>
+<section id="phone" data-panel hidden aria-labelledby="phone-title">
+<h2 id="phone-title">괴물 순찰 AI를 위해 익히고 구현한 것</h2>
+<div class="learning-layout">
+<aside class="study-proof" aria-labelledby="phone-study-title">
+<p class="study-label">개인 학습 기록 · 2026.10.22</p><h3 id="phone-study-title">공 굴리기로 ML-Agents 익히기</h3><svg class="scene-figure" viewBox="0 0 280 112" role="img" aria-label="공이 단순한 트랙의 목표 지점에 도착">
+<path d="M31 71H245L265 82H12Z" fill="#24293a" stroke="#505373"/><path d="M48 71H199" fill="none" stroke="#9383bf" stroke-dasharray="4 6"/>
+<circle cx="45" cy="66" r="11" fill="none" stroke="#8873c2" stroke-dasharray="2 4"/>
+<path d="M210 72V29h31l-8 9 8 9h-31" fill="none" stroke="#bbf3c7" stroke-width="2"/>
+<circle class="ball" cx="200" cy="62" r="11" fill="#ccbdff"/><text x="35" y="99">시작</text><text x="202" y="99">목표</text>
+</svg><p>괴물 AI의 강화학습을 맡기 위해 작은 실습부터 직접 해봤습니다. Unity 서버 빌드를 GPU에서 학습시키고, 내보낸 ONNX를 Unity에서 다시 실행하는 과정을 익혔습니다.</p>
+<button type="button" id="open-phone-video">공 굴리기 실습 영상 보기</button>
+</aside>
+<div class="game-proof"><h3>프로젝트 구현</h3>
+<ol class="story" aria-label="괴물 순찰 학습 환경의 발전 과정">
+<li>
+<p class="story-step">01 · 괴물의 결정 만들기</p><h3>다음 순찰 방 하나 고르기</h3>
+<svg class="scene-figure" viewBox="0 0 280 112" role="img" aria-label="괴물 에이전트가 소리와 거리를 입력으로 후보 방 하나를 선택">
+<path d="M49 56H236M118 25v65" fill="none" stroke="#81749d" stroke-dasharray="4 5"/>
+<rect x="21" y="41" width="29" height="29" rx="8" fill="#bbabf7"/><text x="35" y="88" text-anchor="middle">괴물</text>
+<rect x="91" y="16" width="48" height="25" rx="4" fill="#24293b" stroke="#606584"/><rect x="91" y="75" width="48" height="25" rx="4" fill="#24293b" stroke="#606584"/>
+<rect class="room-selected" x="199" y="37" width="61" height="36" rx="6" fill="#403665" stroke="#c5b3f1" stroke-width="1.3"/>
+<text x="230" y="59" text-anchor="middle">선택한 방</text><text x="115" y="61" text-anchor="middle">후보 방</text>
+</svg>
+<p class="why">방을 고르는 판단을 따로 실험하고 싶었습니다.</p><p>소음과 거리로 방을 고릅니다. 초기엔 봇이 너무 빨리 전멸해 선택 기회가 적어서, 괴물이 등장 직후부터 방을 고르게 바꿨습니다.</p>
+</li>
+<li>
+<p class="story-step">02 · 실제 플레이에 가까운 환경</p><h3>봇으로 미션·탈출 반복하기</h3>
+<svg class="scene-figure" viewBox="0 0 280 112" role="img" aria-label="8개의 Unity 환경에서 행동과 보상을 모아 GPU의 PPO 정책을 갱신하고 Unity로 돌려보냄">
+<rect x="13" y="32" width="63" height="50" rx="7" fill="#24293b" stroke="#706687"/><rect x="206" y="32" width="63" height="50" rx="7" fill="#352e4c" stroke="#b2a0dc"/>
+<text x="44" y="53" text-anchor="middle">Unity</text><text x="44" y="69" text-anchor="middle">환경 8개</text><text x="238" y="53" text-anchor="middle">GPU</text><text x="238" y="69" text-anchor="middle">PPO</text>
+<path d="M80 44H198m-5-4 5 4-5 4M202 71H84m5-4-5 4 5 4" fill="none" stroke="#a692d7" stroke-width="1.4"/>
+<text x="141" y="31" text-anchor="middle">행동·보상</text><text x="141" y="94" text-anchor="middle">갱신한 정책</text>
+<circle class="pulse bridge-out" cx="139" cy="44" r="3.5" fill="#decbff"/><circle class="pulse bridge-back" cx="141" cy="71" r="3.5" fill="#beefda"/>
+</svg>
+<p class="why">소음만 내는 봇으로는 실제 동선이 나오지 않았습니다.</p><p>수리·전화·탈출을 재현했습니다. 환경 8개를 10배속으로 돌려 모은 행동과 보상으로 GPU가 정책을 갱신합니다.</p>
+</li>
+</ol></div></div>
+<div class="decision"><div><h3>30,000스텝 뒤에도 기본 순찰 유지</h3><span class="score">PPO 10.98 · 무작위 약 10.9</span><p>후반 평균 보상과 무작위 기대값을 비교했습니다.</p></div><p><strong>방을 잘 골라서 얻은 점수인지 판단하기 어려웠습니다.</strong> 추격·타격도 점수에 들어갔기 때문입니다. 기본 순찰은 규칙 기반으로 유지했고, 후속 실험에는 고른 방 근처에 플레이어가 있었는지를 따로 보상하는 항목을 추가했습니다.</p></div>
+
+</section>
+<dialog id="phone-video"><header><strong>공 굴리기 실습 · Unity ML-Agents</strong><form method="dialog"><button type="submit">닫기</button></form></header><video controls playsinline preload="none" src="screens/phone-pipeline-practice.mp4"></video><p class="video-caption">2026년 10월 22일 Unity 에디터에서 실행한 실습 기록입니다.</p></dialog>
+<dialog id="zoom"><header><strong id="zoom-title"></strong><form method="dialog"><button type="submit">닫기</button></form></header><img id="zoom-shot" alt=""></dialog>
+</main>
+<script>
+const evidenceStages=[{"step":"서비스 홈","text":"당시 MELLY의 웹 첫 화면입니다. PC와 모바일에서 촬영한 원본을 전환해 볼 수 있습니다.","views":[["서비스 홈","/content-media/melly/archive/melly-landing-desktop.png","2026.11.27 웹 캡처","/content-media/melly/archive/melly-landing-mobile.png","tall"]]},{"step":"계정 준비","text":"당시 서비스의 로그인과 회원가입 화면입니다.","views":[["로그인","/content-media/melly/archive/melly-login-desktop.png","2026.11.27 웹 캡처","/content-media/melly/archive/melly-login-mobile.png"],["회원가입","/content-media/melly/archive/melly-signup-desktop.png","2026.11.27 웹 캡처","/content-media/melly/archive/melly-signup-mobile.png"]]},{"step":"팬 대시보드","text":"팬이 예정된 팬미팅과 준비 상태를 확인합니다.","views":[["팬 대시보드","/content-media/melly/archive/melly-fan-dashboard-desktop.png","2026.11.27 웹 캡처","/content-media/melly/archive/melly-fan-dashboard-mobile.png"]]},{"step":"신청","text":"팬이 신청서에서 영상통화 녹화 동의를 확인합니다.","views":[["팬 · 녹화 동의","flow-consent.webp","테스트 데이터로 재현"],["진행자 · 당일 일정","influencer-dashboard.png","서비스 캡처"]]},{"step":"대기","text":"팬은 자기 순번을 보고, 진행자는 다음에 통화할 팬을 확인합니다.","views":[["팬 · 대기 순번","fan-waiting.webp","테스트 데이터로 재현"],["진행자 · 다음 팬","host-ready.webp","테스트 데이터로 재현"]]},{"step":"입장 준비","text":"통화 전에 카메라·마이크·네트워크를 점검합니다.","views":[["입장 전 · 장비 점검","device-check.webp","실제 UI · 가상 장비"],["진행자 · 통화 준비","host-ready.webp","테스트 데이터로 재현"]]},{"step":"통화·녹화","text":"같은 통화 UI에서 연결 화면과 REC 표시를 비교할 수 있습니다.","views":[["통화 연결","flow-call.webp","실제 UI · 시연용 영상"],["녹화 중 · REC","flow-recording.webp","실제 UI · 녹화 상태 재현"]]},{"step":"종료·파일","text":"녹화 파일이 준비되면 팬 화면에 다운로드 버튼과 보관 기한이 표시됩니다.","views":[["팬 · 녹화 파일","recording-complete.webp","테스트 데이터로 재현"]]}];
+const navButtons=[...document.querySelectorAll('[data-target]')];
+const panels=[...document.querySelectorAll('[data-panel]')];
+const stageButtons=[...document.querySelectorAll('[data-stage]')];
+const viewGroup=document.querySelector('.views');
+const shot=document.querySelector('#current-shot');
+const dialog=document.querySelector('#zoom');
+const deviceGroup=document.querySelector('.device-views');
+let chosenDevice='desktop';
+let renderCurrentShot;
+for(const control of deviceGroup.querySelectorAll('[data-device]'))control.addEventListener('click',()=>{
+ chosenDevice=control.dataset.device;
+ renderCurrentShot?.();
+});
+function selectShot(views, index){
+ for(const [i,button] of [...viewGroup.children].entries()) button.setAttribute('aria-pressed',String(i===index));
+ const [label,file,source,mobile,display]=views[index];
+ renderCurrentShot=()=>{
+  const useMobile=!!mobile&&chosenDevice==='mobile';
+  const activeFile=useMobile?mobile:file;
+  deviceGroup.hidden=!mobile;
+  for(const control of deviceGroup.querySelectorAll('[data-device]'))control.setAttribute('aria-pressed',String(control.dataset.device===(useMobile?'mobile':'desktop')));
+  shot.src=activeFile.startsWith('/')?activeFile:'screens/'+activeFile;
+  shot.alt=label+(mobile?(useMobile?' · 모바일':' · PC'):'');
+  shot.dataset.display=useMobile?'mobile':(display??'default');
+  document.querySelector('#shot-title').textContent=label;
+  document.querySelector('#shot-source').textContent=source;
+ };
+ renderCurrentShot();
+}
+function selectStage(index){
+ for(const [i,button] of stageButtons.entries()) button.setAttribute('aria-pressed',String(i===index));
+ const {text,views}=evidenceStages[index];
+ document.querySelector('#step-detail').textContent=text;
+ viewGroup.replaceChildren(...views.map(([label],i)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.addEventListener('click',()=>selectShot(views,i));
+  return button;
+ }));
+ viewGroup.hidden=views.length===1;
+ selectShot(views,0);
+}
+for(const [i,button] of stageButtons.entries())button.addEventListener('click',()=>selectStage(i));
+function zoom(){
+ const enlarged=document.querySelector('#zoom-shot');
+ dialog.dataset.scroll=String(shot.dataset.display!=='default');
+ enlarged.src=shot.src;
+ enlarged.alt=shot.alt;
+ document.querySelector('#zoom-title').textContent=shot.alt;
+ dialog.showModal();
+}
+document.querySelector('#open-zoom').addEventListener('click',zoom);
+document.querySelector('.shot').addEventListener('click',zoom);
+for(const button of navButtons)button.addEventListener('click',()=>{
+ for(const candidate of navButtons)candidate.setAttribute('aria-pressed',String(candidate===button));
+ for(const panel of panels)panel.hidden=panel.id!==button.dataset.target;
+});
+const practiceDialog=document.querySelector('#phone-video');
+const practiceVideo=practiceDialog.querySelector('video');
+document.querySelector('#open-phone-video').addEventListener('click',()=>practiceDialog.showModal());
+practiceDialog.addEventListener('close',()=>practiceVideo.pause());
+selectStage(0);
+if(location.hash==='#phone')document.querySelector('[data-target="phone"]').click();
+</script><script>
+const embedName=new URLSearchParams(location.search).get('embed');
+if(embedName&&[...document.querySelectorAll('[data-panel]')].some(panel=>panel.id===embedName)){
+ document.documentElement.dataset.embed=embedName;
+ [...document.querySelectorAll('[data-target]')].find(button=>button.dataset.target===embedName).click();
+ if(parent!==window)new ResizeObserver(()=>parent.postMessage({type:'portfolio-asset-height',height:document.querySelector('main').offsetHeight},location.origin)).observe(document.querySelector('main'));
+}
+</script></body></html>

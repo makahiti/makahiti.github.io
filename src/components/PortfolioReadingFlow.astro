@@ -1,0 +1,11 @@
+---
+interface Props {
+    steps: [string, string][];
+    label: string;
+    parallel?: boolean;
+}
+const { steps, label, parallel = false } = Astro.props;
+---
+<ol class:list={['reading-flow-track', { 'reading-flow-branches': parallel }]} aria-label={label} style={`--reading-count: ${steps.length}`}>
+    {steps.map(([name, detail]) => <li><strong>{name}</strong><span>{detail}</span></li>)}
+</ol>
