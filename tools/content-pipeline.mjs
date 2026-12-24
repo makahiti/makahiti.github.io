@@ -52,6 +52,7 @@ function collectBodyMedia(body, file, media) {
 			? node.properties[name]
 			: node.attributes?.find((attr) => attr.type === 'mdxJsxAttribute' && attr.name === name)?.value;
 		if (tag === 'img') addReference(attribute('src'), 'body image');
+		if (tag === 'a') addReference(attribute('href'), 'body media link');
 		if (tag === 'video') addReference(attribute('poster'), 'body video poster');
 		if (tag === 'video' || (tag === 'source' && inVideo)) addReference(attribute('src'), 'body video');
 		for (const child of node.children ?? []) visit(child, inVideo || tag === 'video');
