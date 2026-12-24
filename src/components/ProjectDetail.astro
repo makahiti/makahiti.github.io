@@ -20,6 +20,8 @@ const mediaPath = (path: string) => `/content-media/${path.replace(/^media\//, '
 const featuredCase = data.caseStudies.find((item) => item.featured);
 const otherCases = data.caseStudies.filter((item) => item !== featuredCase);
 const listingCases = overview && featuredCase ? [featuredCase, ...otherCases] : otherCases;
+const briefCaseLink = story?.brief?.result.caseLink;
+const briefCase = briefCaseLink && listingCases.find((item) => item.navigation?.id === briefCaseLink.id);
 const hasResults = data.metrics.length > 0 || data.achievements.length > 0;
 const ResultsWrapper = story ? 'section' : overview && hasResults ? 'details' : 'div';
 const AchievementsWrapper = story ? 'details' : 'section';
@@ -61,7 +63,11 @@ const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 're
 			</div>
 			<div class="story-brief-result">
 				<dt>{isEnglish ? 'Verified result' : '검증 결과'}</dt>
-				<dd><strong>{story.brief.result.value}</strong><span>{story.brief.result.context}</span></dd>
+				<dd>
+					<strong>{story.brief.result.value}</strong>
+					<span>{story.brief.result.context}</span>
+					{briefCaseLink && briefCase && <a href={`#${briefCaseLink.id}`}>{briefCaseLink.label} <span aria-hidden="true">↓</span></a>}
+				</dd>
 			</div>
 		</dl>}
 		{story && data.ownership && <details class="project-more story-ownership" id="story-contribution">
@@ -228,7 +234,7 @@ const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 're
 					{item.navigation?.id === 'recommendation-rates' && item.comparison && <ol class="asset-steps rate-cases" aria-label={item.comparison.caption}>
                         {item.comparison.rows.map(([label, value]) => <li><strong>{label}</strong><span>→ {value}</span></li>)}
                     </ol>}
-                    {item.comparison && !comparisonsInVisuals.has(item.navigation?.id ?? '') && item.navigation?.id !== 'recommendation-rates' && <details class="reading-notes"><summary>{isEnglish ? 'Measurements and conditions' : item.comparison.caption}</summary><table class="case-comparison">
+					{item.comparison && !comparisonsInVisuals.has(item.navigation?.id ?? '') && item.navigation?.id !== 'recommendation-rates' && <details class="reading-notes" open={item === briefCase}><summary>{isEnglish ? 'Measurements and conditions' : item.comparison.caption}</summary><table class="case-comparison">
 						<caption>{item.comparison.caption}</caption>
 						<thead><tr>{item.comparison.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
 						<tbody>{item.comparison.rows.map(([label, ...values]) => <tr>
@@ -650,7 +656,8 @@ const comparisonsInVisuals = new Set(['health-check', 'deploy-upstream-502', 're
 	}
 	.story-brief dd { margin: 0; color: var(--color-text-secondary); font-size: .95rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
 	.story-brief-result strong { display: block; color: var(--color-accent); font-size: clamp(1.15rem, 3vw, 1.45rem); line-height: 1.3; }
-	.story-brief-result span { display: block; margin-top: .28rem; font-size: .87rem; }
+	.story-brief-result dd > span { display: block; margin-top: .28rem; font-size: .87rem; }
+	.story-brief-result a { display: inline-block; margin-top: .5rem; color: var(--color-accent); font-size: .85rem; text-underline-offset: .19em; }
 	.project-story .story-brief + .story-ownership { margin-top: 1rem; }
 	@media (max-width: 40rem) {
 		.story-brief { grid-template-columns: minmax(0, 1fr); }

@@ -63,7 +63,11 @@ const projects = defineCollection({
 					brief: z.object({
 						problem: z.string().min(1),
 						decision: z.string().min(1),
-						result: z.object({ value: z.string().min(1), context: z.string().min(1) }),
+						result: z.object({
+							value: z.string().min(1),
+							context: z.string().min(1),
+							caseLink: z.object({ id: z.string().min(1), label: z.string().min(1) }).optional(),
+						}),
 						cardResult: z.string().min(1).optional(),
 					}).optional(),
 					galleryHeading: z.string().min(1).optional(),
