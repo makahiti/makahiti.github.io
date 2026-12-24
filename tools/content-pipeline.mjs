@@ -92,6 +92,7 @@ export function validateEntry(file, data, kind) {
 		for (const field of ['role', 'type', 'status', 'startDate']) requiredString(data, field, file);
 		if (!Array.isArray(data.techStack)) throw new Error(`${file}: techStack must be an array`);
 		assertSafeRelative(data.cover, file, 'cover');
+		assertSafeRelative(data.cardCover, file, 'cardCover');
 		if (data.gallery !== undefined && !Array.isArray(data.gallery)) throw new Error(`${file}: gallery must be an array`);
 		for (const image of data.gallery ?? []) assertSafeRelative(image, file, 'gallery image');
 		assertHttps(data.github, file, 'github');
@@ -138,7 +139,7 @@ export function prepareContent({ source, destination, requireSource = false }) {
 			const caseFigures = Array.isArray(project?.caseStudies)
 				? project.caseStudies.map((item) => item?.figure?.image)
 				: [];
-			const references = [data.heroImage, data.cover, project?.service?.screen?.image, diagram?.image, diagram?.mobile, ...serviceScreens, ...caseFigures, ...(data.gallery ?? [])];
+			const references = [data.heroImage, data.cover, project?.cardCover, project?.service?.screen?.image, diagram?.image, diagram?.mobile, ...serviceScreens, ...caseFigures, ...(data.gallery ?? [])];
 			for (const reference of references.filter((value) => typeof value === 'string')) {
 				assertSafeRelative(reference, file, 'image');
 				media.add(reference.replaceAll('\\', '/'));
