@@ -39,7 +39,7 @@ const email = 'bmlee3661@gmail.com';
 
 <style>
 	.portfolio-page { min-width: 0; }
-	.profile { margin-bottom: var(--space-10); padding-block: var(--space-4) var(--space-6); }
+	.profile { margin-bottom: var(--space-6); padding-block: var(--space-3) var(--space-2); }
 	.profile-with-image { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 8rem); gap: var(--space-6); align-items: center; }
 	.profile-image { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--color-border); background: var(--color-surface); }
 	.profile-copy { min-width: 0; }
@@ -54,7 +54,6 @@ const email = 'bmlee3661@gmail.com';
 	.portfolio-page :global(.section-heading)::before { content: ''; flex: 0 0 clamp(1.5rem, 5vw, 3.75rem); height: 7px; transform: skewX(-15deg); background: linear-gradient(90deg, var(--color-brand-infra) 0 20%, var(--color-brand-ai) 20% 40%, var(--color-brand-dev) 40% 60%, var(--color-brand-cs) 60% 80%, var(--color-brand-free) 80%); }
 	.portfolio-page :global(.section-heading)::after { content: ''; order: 1; flex: 1; min-width: 0; height: 1px; background: var(--color-border); }
 	.portfolio-page :global(.section-heading h2) { margin: 0; }
-	.portfolio-page :global(.carousel-controls) { order: 2; }
 
 	.plain-list { margin: 0; padding: 0; list-style: none; }
 	.profile-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
