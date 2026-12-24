@@ -51,6 +51,7 @@ const projects = defineCollection({
 			github: z.url().optional(),
 			demo: z.url().optional(),
 			cover: z.string().optional(),
+			cardCover: z.string().startsWith('media/').optional(),
 			gallery: z.array(z.string()).default([]),
 			overview: z.object({
 				decision: z.string().min(1),
@@ -63,6 +64,7 @@ const projects = defineCollection({
 						problem: z.string().min(1),
 						decision: z.string().min(1),
 						result: z.object({ value: z.string().min(1), context: z.string().min(1) }),
+						cardResult: z.string().min(1).optional(),
 					}).optional(),
 					galleryHeading: z.string().min(1).optional(),
 				}).optional(),
