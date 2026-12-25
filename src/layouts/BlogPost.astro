@@ -104,13 +104,46 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 			.toc a[aria-current='location'] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
 			.post-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-10); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
 			.post-navigation .next { text-align: right; }
-			.copy-code { position: absolute; inset: var(--space-2) var(--space-2) auto auto; }
+			.article-body :global(.code-block) { position: relative; margin-block: 0 var(--space-6); }
+			.article-body :global(.code-block > pre) {
+				margin: 0;
+				padding-block-end: calc(1.5rem + var(--space-2) + var(--space-2));
+			}
+			.article-body :global(.copy-code) {
+				position: absolute;
+				right: var(--space-2);
+				bottom: var(--space-2);
+				display: grid;
+				place-items: center;
+				width: 1.5rem;
+				height: 1.5rem;
+				padding: 0;
+			}
+			.article-body :global(.copy-code)::before,
+			.article-body :global(.copy-code)::after {
+				content: '';
+				grid-area: 1 / 1;
+				width: .5rem;
+				height: .625rem;
+				border: 1px solid currentColor;
+				border-radius: 1px;
+			}
+			.article-body :global(.copy-code)::before { transform: translate(-2px, -2px); }
+			.article-body :global(.copy-code)::after { transform: translate(2px, 2px); background: var(--color-surface); }
+			.article-body :global(.copy-code[data-feedback])::before { display: none; }
+			.article-body :global(.copy-code[data-feedback])::after {
+				content: attr(data-feedback);
+				width: auto;
+				height: auto;
+				border: 0;
+				font-size: .875rem;
+				transform: none;
+			}
 			.prose pre { position: relative; }
 			.prose pre[data-language]::before { content: attr(data-language); position: absolute; inset: var(--space-2) auto auto var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-meta); text-transform: uppercase; }
 			.article-body img { cursor: zoom-in; }
 			.image-lightbox { max-width: min(90vw, 70rem); padding: var(--space-4); border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-primary); }
 			.image-lightbox img { max-height: 80vh; }
-			.code-status { position: absolute; inset: auto auto var(--space-2) var(--space-2); }
 			@media (min-width: 64rem) {
 				.article-grid.has-toc { display: grid; grid-template-columns: minmax(0, var(--width-prose)) 16rem; gap: var(--space-8); align-items: start; justify-content: center; }
 				.toc-mobile { display: none; }
@@ -150,11 +183,6 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 		<dialog class="image-lightbox" aria-label={lang === 'en' ? 'Expanded image' : '확대 이미지'}><button type="button">{lang === 'en' ? 'Close' : '닫기'}</button><figure><img alt="" /><figcaption></figcaption></figure></dialog>
 		<Footer />
 		<script>
-			const announce = (pre: HTMLElement, message: string) => {
-				let status = pre.querySelector<HTMLElement>('.code-status');
-				if (!status) { status = document.createElement('span'); status.className = 'code-status sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); pre.append(status); }
-				status.textContent = message;
-			};
 			for (const code of document.querySelectorAll<HTMLElement>('pre[data-language="mermaid"] > code')) {
 				const pre = code.parentElement;
 				if (!pre) continue;
@@ -168,17 +196,40 @@ const blogBase = lang === 'en' ? '/en/blog' : '/blog';
 				catch { for (const diagram of document.querySelectorAll('.mermaid')) diagram.insertAdjacentHTML('afterend', '<p role="alert">Diagram could not be rendered.</p>'); }
 			}
 
-			for (const pre of document.querySelectorAll<HTMLElement>('pre:not(.mermaid)')) {
+			for (const code of document.querySelectorAll<HTMLElement>('.article-body pre:not(.mermaid) > code')) {
+				const pre = code.parentElement!;
+				const block = document.createElement('div');
+				block.className = 'code-block';
+
 				const button = document.createElement('button');
 				button.type = 'button';
 				button.className = 'copy-code';
-				button.textContent = 'Copy';
+				button.setAttribute('aria-label', 'Copy code');
+				button.title = 'Copy code';
+
+				const status = document.createElement('span');
+				status.className = 'sr-only';
+				status.setAttribute('role', 'status');
+
+				let resetFeedback: number | undefined;
 				button.addEventListener('click', async () => {
-					try { await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? ''); button.textContent = 'Copied'; announce(pre, 'Code copied'); }
-					catch { button.textContent = 'Copy failed'; announce(pre, 'Code copy failed'); }
-					setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+					window.clearTimeout(resetFeedback);
+					try {
+						await navigator.clipboard.writeText(code.textContent ?? '');
+						button.dataset.feedback = '✓';
+						status.textContent = 'Code copied';
+					} catch {
+						button.dataset.feedback = '!';
+						status.textContent = 'Code copy failed';
+					}
+					resetFeedback = window.setTimeout(() => {
+						delete button.dataset.feedback;
+						status.textContent = '';
+					}, 1500);
 				});
-				pre.append(button);
+
+				pre.before(block);
+				block.append(pre, button, status);
 			}
 			addEventListener('makahiti-theme-change', () => location.reload());
 			const lightbox = document.querySelector<HTMLDialogElement>('.image-lightbox');
