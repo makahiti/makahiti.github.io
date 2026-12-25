@@ -10,8 +10,8 @@ const { locale, projects, profile } = Astro.props;
 const isEnglish = locale === 'en';
 const name = profile.name?.trim();
 const introduction = isEnglish
-	? 'I enjoy building CI/CD pipelines, designing infrastructure, connecting servers and services, and using logs to guide service operations.'
-	: 'CI/CD를 구축하고 인프라 아키텍처를 설계하며, 서버와 서비스를 연결하고 로그를 중심으로 서비스를 운영하는 걸 좋아하는 개발자입니다.';
+	? 'I’m a developer who thinks more about what happens when things go wrong than when they go right.'
+	: '잘될 때보다 잘못됐을 때를 고민하는 개발자입니다.';
 const github = profile.contacts?.find(({ url }) => /^https:\/\/github\.com\//i.test(url))?.url ?? 'https://github.com/makahiti';
 const email = 'bmlee3661@gmail.com';
 ---
